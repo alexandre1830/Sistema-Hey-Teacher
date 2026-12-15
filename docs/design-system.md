@@ -136,4 +136,6 @@ Diferenças mantidas de propósito:
 | Altura de controles | 44 px (38 px nos pequenos) | 44 a 46 px |
 | Largura do conteúdo | Até 1440 px (tabelas e calendário) | Até 1120 px |
 
-Os gráficos de Finanças leem as cores dos tokens em `js/financas.js` e se redesenham ao trocar o tema. Os e-mails em `supabase/templates/` ainda usam o visual anterior.
+Os gráficos de Finanças leem as cores dos tokens em `js/financas.js` e se redesenham ao trocar o tema.
+
+E-mails (`supabase/templates/`): mesmo visual, com as cores escritas direto no HTML, porque leitores de e-mail não aceitam variáveis CSS. Todo gradiente tem uma cor sólida de reserva e as fontes caem para Arial. O Supabase não lê estes arquivos: depois de mudar um, cole o conteúdo em Authentication › Emails › Templates. O logo vem de `images/logo-hey-teacher-negativo.png` no site publicado; não renomeie nem apague esse arquivo (nem `logo-branco.png`, enquanto o modelo antigo estiver no painel).
