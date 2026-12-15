@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let  currentPage    = 1;
   let  sortField      = 'student';
   let  sortDir        = 'asc';
-  let  pendingDeleteId = null;
+  let  pendingDelete   = null;     // função que exclui o item da janela de confirmação
   let  revenueChart    = null;
   let  statusChart     = null;
 
@@ -141,7 +141,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadSummary();
     updateCharts();
     renderPayments();
+    HT.saidas.render(month);
   }
+
+  /* ====== Seções: Entradas e Saídas (a seção aberta fica no endereço: #saidas) ====== */
+  function showSection() {
+    const out = location.hash === '#saidas';
+    const set = (id, on, cls) => document.getElementById(id).classList.toggle(cls, on);
+    set('sectionIn',     out,  'd-none');
+    set('addPaymentBtn', out,  'd-none');
+    set('sectionOut',    !out, 'd-none');
+    set('addPayoutBtn',  !out, 'd-none');
+    set('showInBtn',     !out, 'prog-view-tab--active');
+    set('showOutBtn',    out,  'prog-view-tab--active');
+    document.getElementById('showInBtn').setAttribute('aria-pressed',  !out);
+    document.getElementById('showOutBtn').setAttribute('aria-pressed', out);
+  }
+
+  const openSection = hash => () => { history.replaceState(null, '', hash); showSection(); };
+  document.getElementById('showInBtn').addEventListener('click',  openSection('#entradas'));
+  document.getElementById('showOutBtn').addEventListener('click', openSection('#saidas'));
+  window.addEventListener('hashchange', showSection);
+  showSection();
 
   document.getElementById('prevMonthBtn')?.addEventListener('click', () => setPeriod(utils.addMonths(currentMonth, -1)));
   document.getElementById('nextMonthBtn')?.addEventListener('click', () => setPeriod(utils.addMonths(currentMonth,  1)));
@@ -664,35 +685,45 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ====== Excluir ====== */
-  function confirmDelete(id) {
-    pendingDeleteId = id;
+  function askDelete(message, action) {
+    pendingDelete = action;
+    utils.setTextContent('deleteConfirmDesc', message);
     modals.open('deleteConfirmOverlay');
   }
 
-  document.getElementById('deleteConfirm')?.addEventListener('click', async () => {
-    if (!pendingDeleteId) return;
-    try {
-      await storage.deletePayment(pendingDeleteId);
-      modals.close('deleteConfirmOverlay');
+  function confirmDelete(id) {
+    askDelete('Tem certeza que deseja excluir este pagamento?', async () => {
+      await storage.deletePayment(id);
       utils.showToast('Pagamento excluído.', 'warning');
-      pendingDeleteId = null;
       allPayments = await storage.getPayments();
       loadSummary();
       updateCharts();
       renderPayments();
+    });
+  }
+
+  document.getElementById('deleteConfirm')?.addEventListener('click', async () => {
+    if (!pendingDelete) return;
+    const action  = pendingDelete;
+    pendingDelete = null;
+    try {
+      await action();
+      modals.close('deleteConfirmOverlay');
     } catch (err) {
-      utils.showToast('Erro ao excluir pagamento.', 'error');
+      pendingDelete = action;
+      utils.showToast('Erro ao excluir. Tente novamente.', 'error');
       console.error(err);
     }
   });
 
   document.getElementById('deleteCancel')?.addEventListener('click', () => {
     modals.close('deleteConfirmOverlay');
-    pendingDeleteId = null;
+    pendingDelete = null;
   });
 
   /* ====== Init ====== */
   await load();
   setPeriod(currentMonth);
   initCharts();
+  HT.saidas.init(allStudents, askDelete);
 });

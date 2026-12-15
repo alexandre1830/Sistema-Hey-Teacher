@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let   sortDir         = 'desc';
   let   pendingDelete   = null;   // aula a excluir
   let   editingLesson   = null;   // aula de turma aberta no modal de registro
+  let   makeupLesson    = null;   // falta justificada que a aula do modal vai repor
 
   /* ====== Refs ====== */
   const searchInput     = document.getElementById('attStudentSearch');
@@ -96,6 +97,41 @@ document.addEventListener('DOMContentLoaded', async () => {
       .join(', ');
   }
 
+  /* ====== Reposições ======
+     Aula só com faltas justificadas não é paga ao professor: fica em aberto aqui
+     até alguém registrar a reposição, que é uma aula nova ligada à falta. */
+  const lessonTitle = l => l.classId ? (findClass(l.classId)?.name || 'Turma') : studentName(l.records[0]);
+
+  function makeupNote(lesson, openKeys) {
+    const original = allAttendance.find(r => r.id === lesson.records[0].makeupFor);
+    const makeup   = allAttendance.find(r => lesson.records.some(x => x.id === r.makeupFor));
+    const notes = [
+      original && `Reposição de ${utils.formatDate(original.date)}`,
+      makeup   && `Reposta em ${utils.formatDate(makeup.date)}`,
+      openKeys.has(lesson.key) && 'Reposição em aberto',
+    ].filter(Boolean);
+    return notes.length ? `<div class="att-makeup-note">${notes.join(' · ')}</div>` : '';
+  }
+
+  function renderMakeups() {
+    const open    = utils.openMakeups(allAttendance).sort((a, b) => a.date.localeCompare(b.date));
+    const section = document.getElementById('makeupsSection');
+    section.classList.toggle('d-none', !open.length);
+    utils.setTextContent('makeupsCount', open.length);
+    const list = document.getElementById('makeupsList');
+    list.innerHTML = open.map(l => `
+      <div class="makeup-row">
+        <div>
+          <div class="makeup-row-title">${utils.escapeHtml(lessonTitle(l))}</div>
+          <div class="text-small text-muted">${l.classId ? 'Turma' : 'Aula individual'} · falta justificada em ${utils.formatDate(l.date)}</div>
+        </div>
+        <button class="btn btn--ghost btn--sm" data-key="${l.key}">
+          <i class="fa-solid fa-rotate-right"></i> Registrar reposição</button>
+      </div>`).join('');
+    list.querySelectorAll('button').forEach(btn =>
+      btn.addEventListener('click', () => openMakeup(btn.dataset.key)));
+  }
+
   /* ====== Stats ====== */
   function loadStats() {
     const month   = utils.getCurrentMonth();
@@ -158,6 +194,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     currentPage    = Math.min(currentPage, pages);
 
     const page = sorted.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const openKeys = new Set(utils.openMakeups(allAttendance).map(l => l.key));
+    renderMakeups();
 
     // Contagem
     const countEl = document.getElementById('attCount');
@@ -178,7 +216,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               <td>${utils.formatDate(l.date)}</td>
               <td class="att-students-cell">${lessonStudents(l)}</td>
               <td class="text-small text-muted">${l.classId ? (cls?.name || 'Turma') : 'Individual'}</td>
-              <td>${lessonStatusBadge(l)}</td>
+              <td>${lessonStatusBadge(l)}${makeupNote(l, openKeys)}</td>
               <td class="text-small text-muted">${r.lessonContent
                   ? `<span class="lesson-content-cell" title="${r.lessonContent.replace(/"/g,'&quot;')}">${r.lessonContent.length > 40 ? r.lessonContent.slice(0,40) + '…' : r.lessonContent}</span>`
                   : (r.notes || '—')}</td>
@@ -336,6 +374,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!form) return;
     form.reset();
     editingLesson = null;
+    makeupLesson  = null;
     document.getElementById('attClassSelect').disabled = false;
     document.getElementById('attCurriculumGroup').hidden = false;
     document.getElementById('attDateError').textContent = '';
@@ -370,15 +409,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     classSelect.disabled = true;
     /* O progresso do currículo só é lançado no registro da aula */
     document.getElementById('attCurriculumGroup').hidden = true;
+    fillLessonStudents(lesson, r => r.status);
+  }
 
+  /* Lista fixa com os alunos de uma aula já registrada */
+  function fillLessonStudents(lesson, statusOf) {
     const container = document.getElementById('attStudentsList');
     container.classList.remove('att-students-selector--individual');
     container.innerHTML = '';
     [...lesson.records].sort(byName).forEach(r => {
       const row = makeStudentRow(findStudent(r.studentId) || { id: r.studentId, name: '—' });
-      row.querySelector(`.att-status-btn[data-status="${r.status}"]`)?.click();
+      row.querySelector(`.att-status-btn[data-status="${statusOf(r)}"]`)?.click();
       container.appendChild(row);
     });
+  }
+
+  /* ====== Modal Registrar Reposição: mesmos alunos (e turma) da falta justificada ====== */
+  function openMakeup(key) {
+    const lesson = findLesson(key);
+    if (!lesson) return;
+    openAttModal();
+    makeupLesson = lesson;
+    document.getElementById('attModalTitle').textContent =
+      `Reposição da aula de ${utils.formatDate(lesson.date)}`;
+    const classSelect = document.getElementById('attClassSelect');
+    classSelect.value    = lesson.classId || '';
+    classSelect.disabled = true;
+    fillLessonStudents(lesson, () => 'present');
   }
 
   function openEdit(key) {
@@ -634,6 +691,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('attDateError').textContent = 'Informe a data.';
       return;
     }
+    if (makeupLesson && dateVal < makeupLesson.date) {
+      document.getElementById('attDateError').textContent = 'A reposição não pode ser antes da falta.';
+      return;
+    }
 
     const rows = document.querySelectorAll('#attStudentsList .att-student-row');
     if (!rows.length) {
@@ -657,6 +718,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           id: r.id, studentId: r.studentId, classId, date: dateVal, notes, lessonContent,
           status: attRows.find(a => a.studentId === r.studentId)?.status || r.status,
         })));
+      } else if (makeupLesson) {
+        classId = makeupLesson.classId;
+        await Promise.all(makeupLesson.records.map(r => storage.saveAttendance({
+          studentId: r.studentId, classId, date: dateVal, notes, lessonContent, makeupFor: r.id,
+          status: attRows.find(a => a.studentId === r.studentId)?.status || 'present',
+        })));
       } else {
         classId = classId || sharedClassId(attRows.map(r => r.studentId));
         await Promise.all(attRows.map(({ studentId, status }) =>
@@ -679,7 +746,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       modals.close('attModalOverlay');
-      utils.showToast(editingLesson ? 'Frequência atualizada!' : 'Frequência registrada!', 'success');
+      utils.showToast(editingLesson ? 'Frequência atualizada!' : makeupLesson ? 'Reposição registrada!' : 'Frequência registrada!', 'success');
       allAttendance = await storage.getAttendance();
       loadStats();
       render();
@@ -705,6 +772,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             .map(s =>
               `<option value="${s.id}"${s.id === record.studentId ? ' selected' : ''}>${s.name}</option>`
             ).join('');
+      /* A reposição e a falta são do mesmo aluno: com essa ligação, o aluno não muda */
+      sel.disabled = !!record.makeupFor || allAttendance.some(r => r.makeupFor === record.id);
     }
     const errEl = document.getElementById('attEditStudentError');
     if (errEl) errEl.textContent = '';

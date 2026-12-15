@@ -120,6 +120,8 @@ HT.storage = (() => {
       lessonContent: r.lesson_content || '',
       notes:         r.notes          || '',
       createdBy:     r.created_by     || null,
+      teacherId:     r.teacher_id     || null,   // responsável no dia (preenchido pelo banco)
+      makeupFor:     r.makeup_for     || null,   // falta justificada que esta aula repõe
       createdAt:     r.created_at,
     };
   }
@@ -131,6 +133,8 @@ HT.storage = (() => {
       status:          d.status,
       lesson_content:  d.lessonContent || '',
       notes:           d.notes         || '',
+      /* Só vai no registro da reposição; ao editar, a ligação fica como está */
+      ...(d.makeupFor ? { makeup_for: d.makeupFor } : {}),
     };
   }
 
@@ -159,6 +163,29 @@ HT.storage = (() => {
       paid_date:  d.paidDate  || null,
       method:     d.method    || null,
       notes:      d.notes     || '',
+    };
+  }
+
+  /* --- Valor por aula e repasses dos professores --- */
+  function _toTeacherRate(r) {
+    return {
+      id:          r.id,
+      teacherId:   r.teacher_id,
+      teacherName: r.teacher_name || '',
+      amount:      Number(r.amount),
+      validFrom:   r.valid_from,
+    };
+  }
+  function _toTeacherPayout(r) {
+    return {
+      id:          r.id,
+      teacherId:   r.teacher_id,
+      teacherName: r.teacher_name || '',
+      reference:   r.reference,
+      amount:      Number(r.amount),
+      paidDate:    r.paid_date,
+      method:      r.method || null,
+      notes:       r.notes  || '',
     };
   }
 
@@ -353,14 +380,23 @@ HT.storage = (() => {
      FREQUÊNCIA
      ==================================================================== */
 
+  /* O banco devolve no máximo 1000 linhas por consulta: busca em páginas para o
+     histórico (e o repasse dos professores) nunca ficar cortado */
   async function getAttendance() {
-    const sid = await _schoolId();
-    const { data, error } = await db.from('attendance')
-      .select('*')
-      .eq('user_id', sid)
-      .order('date', { ascending: false });
-    if (error) throw error;
-    return data.map(_toAttendance);
+    const sid  = await _schoolId();
+    const PAGE = 1000;
+    const rows = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await db.from('attendance')
+        .select('*')
+        .eq('user_id', sid)
+        .order('date', { ascending: false })
+        .order('id')
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < PAGE) return rows.map(_toAttendance);
+    }
   }
 
   async function getStudentAttendance(studentId) {
@@ -475,6 +511,56 @@ HT.storage = (() => {
       .select('id, name, email').eq('role', 'teacher').order('name');
     if (error) throw error;
     return data.map(t => ({ id: t.id, name: t.name || t.email || 'Professor', email: t.email || '' }));
+  }
+
+  /* ---------- Valor por aula (cada mudança é uma linha, com a data em que passa a valer) ---------- */
+  async function getTeacherRates() {
+    const sid = await _schoolId();
+    const { data, error } = await db.from('teacher_rates')
+      .select('*').eq('user_id', sid).order('valid_from');
+    if (error) throw error;
+    return data.map(_toTeacherRate);
+  }
+
+  async function saveTeacherRate({ teacherId, teacherName, amount, validFrom }) {
+    const sid = await _schoolId();
+    const { error } = await db.from('teacher_rates').upsert({
+      user_id: sid, teacher_id: teacherId, teacher_name: teacherName, amount, valid_from: validFrom,
+    }, { onConflict: 'user_id,teacher_id,valid_from' });
+    if (error) throw error;
+  }
+
+  async function deleteTeacherRate(id) {
+    const sid = await _schoolId();
+    const { error } = await db.from('teacher_rates').delete().eq('id', id).eq('user_id', sid);
+    if (error) throw error;
+  }
+
+  /* ---------- Repasses pagos ---------- */
+  async function getTeacherPayouts() {
+    const sid = await _schoolId();
+    const { data, error } = await db.from('teacher_payouts')
+      .select('*').eq('user_id', sid).order('paid_date');
+    if (error) throw error;
+    return data.map(_toTeacherPayout);
+  }
+
+  async function saveTeacherPayout(d) {
+    const sid = await _schoolId();
+    const row = {
+      teacher_id: d.teacherId, teacher_name: d.teacherName, reference: d.reference,
+      amount: d.amount, paid_date: d.paidDate, method: d.method || null, notes: d.notes || null,
+    };
+    const { error } = d.id
+      ? await db.from('teacher_payouts').update(row).eq('id', d.id).eq('user_id', sid)
+      : await db.from('teacher_payouts').insert({ ...row, user_id: sid });
+    if (error) throw error;
+  }
+
+  async function deleteTeacherPayout(id) {
+    const sid = await _schoolId();
+    const { error } = await db.from('teacher_payouts').delete().eq('id', id).eq('user_id', sid);
+    if (error) throw error;
   }
 
   /* Convite, listagem com status e remoção rodam no servidor (Edge Function),
@@ -801,6 +887,8 @@ HT.storage = (() => {
     getPayments,   getStudentPayments,   savePayment,   deletePayment,
     getProfile, saveProfile,
     getContext, getTeachers, manageTeachers,
+    getTeacherRates,   saveTeacherRate,   deleteTeacherRate,
+    getTeacherPayouts, saveTeacherPayout, deleteTeacherPayout,
     getProgressCategories, saveProgressCategory, deleteProgressCategory,
     getProgressContents,   saveProgressContent,  deleteProgressContent,
     getStudentProgressRecords, getAllStudentProgress,

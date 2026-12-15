@@ -3201,3 +3201,32 @@ a.stat-card:hover {
   .modal-overlay.modal-overlay--preview { padding: 0; }
   .modal--preview .modal-footer .btn { flex: 1 1 auto; padding: 0 12px; }
 }
+
+/* --------------------------------------------------------------------------
+   FINANÇAS — Entradas/Saídas e repasse dos professores
+   -------------------------------------------------------------------------- */
+.finance-tabs { width: fit-content; }
+.finance-tabs .prog-view-tab { min-height: 44px; padding: 8px 20px; }
+.finance-tabs .prog-view-tab i { display: inline; }
+
+.payment-cards-grid.payout-cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); margin-top: 14px; }
+.payout-card { display: flex; flex-direction: column; }
+.payout-card .payment-card-body { flex: 1; }
+.payout-card-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.payout-card-info a { color: var(--color-primary); font-weight: 600; }
+.payout-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: .875rem; }
+.payout-line span { color: var(--text-secondary); }
+.payout-line small { display: block; font-size: .75rem; }
+.payout-line strong { white-space: nowrap; }
+.payout-line--total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--gray-200); font-size: .9375rem; }
+.payout-line--total span { color: var(--text-primary); font-weight: 700; }
+.payout-makeups { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; font-size: .8125rem; font-weight: 600; color: var(--color-warning); }
+.payout-makeups:hover { text-decoration: underline; }
+
+.payment-record-list { display: flex; flex-direction: column; gap: 6px; }
+
+/* Frequência: reposições em aberto */
+.att-makeup-note { margin-top: 4px; font-size: .75rem; color: var(--text-secondary); }
+.makeup-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 12px 20px; }
+.makeup-row + .makeup-row { border-top: 1px solid var(--gray-100); }
+.makeup-row-title { font-weight: 600; }

@@ -151,21 +151,31 @@ HT.utils = (() => {
   }
 
   /* Junta os registros de frequência (um por aluno) em aulas: mesma turma e mesma data
-     formam uma só. Aluno repetido no mesmo dia indica uma segunda aula da turma.
-     Registro sem turma é uma aula individual. */
+     formam uma só. Aluno repetido no mesmo dia indica uma segunda aula da turma, e
+     reposição nunca se mistura com a aula normal. Registro sem turma é uma aula individual. */
   function groupLessons(records) {
     const lessons = [];
     const byDay   = new Map();
     const ordered = [...records].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
     for (const r of ordered) {
-      const day      = r.classId ? byDay.get(r.classId + r.date) || [] : [];
+      const dayKey   = r.classId + r.date + (r.makeupFor ? '+' : '');
+      const day      = r.classId ? byDay.get(dayKey) || [] : [];
       const existing = day.find(l => !l.records.some(x => x.studentId === r.studentId));
       if (existing) { existing.records.push(r); continue; }
       const lesson = { key: r.id, classId: r.classId, date: r.date, records: [r] };
       lessons.push(lesson);
-      if (r.classId) byDay.set(r.classId + r.date, [...day, lesson]);
+      if (r.classId) byDay.set(dayKey, [...day, lesson]);
     }
     return lessons;
+  }
+
+  /* Reposições em aberto: aulas que não aconteceram porque todos os alunos avisaram
+     (só faltas justificadas) e que ainda não têm a reposição registrada.
+     Em turma, se alguém participou, a aula foi dada e não há o que repor */
+  function openMakeups(records) {
+    const done = new Set(records.map(r => r.makeupFor).filter(Boolean));
+    return groupLessons(records).filter(l =>
+      l.records.every(r => r.status === 'justified') && !l.records.some(r => done.has(r.id)));
   }
 
   /* O pagamento só entra nas contas a partir do mês de início do aluno
@@ -266,7 +276,7 @@ HT.utils = (() => {
     formatDate, formatMonthYear, parseMonthYear, addMonths, isOverdue,
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
     formatLevel, formatLevelShort, formatStatus, formatMethod, getInitials,
-    groupLessons, countsInFinances,
+    groupLessons, openMakeups, countsInFinances,
     escapeHtml, statusBadge, levelBadge, showToast,
     debounce, qs, qsa, setTextContent, setInputValue, getInputValue,
     show, hide, toggle,

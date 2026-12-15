@@ -144,11 +144,28 @@
           <i class="fa-solid fa-plus"></i>
           <span>Novo Pagamento</span>
         </button>
+        <button class="btn btn--primary btn--sm d-none" id="addPayoutBtn">
+          <i class="fa-solid fa-plus"></i>
+          <span>Registrar Repasse</span>
+        </button>
       </div>
     </header>
 
     <!-- Page Content -->
     <main class="page-content" id="mainContent">
+
+      <!-- ===== Seções do painel ===== -->
+      <div class="prog-view-tabs finance-tabs" role="group" aria-label="Seção do painel">
+        <button class="prog-view-tab prog-view-tab--active" id="showInBtn" aria-pressed="true">
+          <i class="fa-solid fa-arrow-down"></i><span>Entradas</span>
+        </button>
+        <button class="prog-view-tab" id="showOutBtn" aria-pressed="false">
+          <i class="fa-solid fa-arrow-up"></i><span>Saídas</span>
+        </button>
+      </div>
+
+      <!-- ===================== ENTRADAS: mensalidades dos alunos ===================== -->
+      <div id="sectionIn">
 
       <!-- ===== SECTION 1: Financial Summary ===== -->
       <!-- Grid unificado: 4 colunas para cards + gráficos alinhados -->
@@ -342,6 +359,72 @@
 
       </section>
 
+      </div>
+
+      <!-- ===================== SAÍDAS: repasse dos professores ===================== -->
+      <div id="sectionOut" class="d-none">
+
+        <section class="finance-summary-section" aria-label="Resumo das saídas">
+          <div class="stat-card stat-card--finance-main">
+            <div class="stat-icon">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">Repasse Projetado do Mês</span>
+              <span class="stat-value stat-value--lg" id="outProjected">R$ 0,00</span>
+              <span class="stat-trend" id="outProjectedNote"></span>
+            </div>
+          </div>
+          <div class="stat-card ">
+            <div class="stat-icon">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">Aulas Dadas</span>
+              <span class="stat-value" id="outDone">R$ 0,00</span>
+              <span class="stat-trend" id="outDoneNote"></span>
+            </div>
+          </div>
+          <div class="stat-card stat-card--paid">
+            <div class="stat-icon">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">Repassado</span>
+              <span class="stat-value" id="outPaid">R$ 0,00</span>
+              <span class="stat-trend" id="outPaidNote"></span>
+            </div>
+          </div>
+          <div class="stat-card stat-card--pending">
+            <div class="stat-icon">
+              <i class="fa-regular fa-clock"></i>
+            </div>
+            <div class="stat-body">
+              <span class="stat-label">A Pagar</span>
+              <span class="stat-value" id="outDue">R$ 0,00</span>
+              <span class="stat-trend">das aulas já dadas</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="payments-section" aria-label="Repasse por professor">
+          <div class="section-header">
+            <h3 class="section-title">
+              <i class="fa-solid fa-chalkboard-user section-title-icon"></i>
+              Repasse dos Professores
+            </h3>
+            <span class="text-small text-muted" id="payoutPeriod"></span>
+          </div>
+          <div class="payment-cards-grid payout-cards-grid" id="payoutCardsGrid">
+            <div class="empty-state empty-state--sm">
+              <i class="fa-solid fa-rotate fa-spin"></i>
+              <p>Carregando...</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
     </main>
   </div>
 
@@ -453,6 +536,97 @@
     </div>
   </div>
 
+  <!-- ===================== MODAL: Registrar / Editar Repasse ===================== -->
+  <div class="modal-overlay" id="payoutModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payoutModalTitle">
+
+      <div class="modal-header">
+        <h3 class="modal-title" id="payoutModalTitle">Registrar Repasse</h3>
+        <button class="modal-close" aria-label="Fechar modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form class="modal-body" id="payoutForm" novalidate>
+        <input type="hidden" id="payoutId" />
+
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label for="payoutTeacher" class="form-label">Professor <span class="required">*</span></label>
+            <select id="payoutTeacher" class="form-select"></select>
+            <span class="form-error" id="payoutTeacherError"></span>
+          </div>
+          <div class="form-group">
+            <label for="payoutReference" class="form-label">Mês das aulas <span class="required">*</span></label>
+            <input type="month" id="payoutReference" class="form-input" />
+            <span class="form-error" id="payoutRefError"></span>
+          </div>
+        </div>
+
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label for="payoutAmount" class="form-label">Valor (R$) <span class="required">*</span></label>
+            <input type="number" id="payoutAmount" class="form-input" placeholder="0,00" min="0" step="0.01" />
+            <span class="form-error" id="payoutAmountError"></span>
+          </div>
+          <div class="form-group">
+            <label for="payoutDate" class="form-label">Data do pagamento</label>
+            <input type="date" id="payoutDate" class="form-input" />
+          </div>
+        </div>
+        <span class="form-hint" id="payoutHint"></span>
+
+        <div class="form-group">
+          <span class="form-label">Método de pagamento</span>
+          <div class="payment-method-group" role="group" aria-label="Método de pagamento">
+            <label class="method-label">
+              <input type="radio" name="payoutMethod" value="pix" class="radio-input" />
+              <span class="method-btn">
+                <i class="fa-brands fa-pix"></i>
+                PIX
+              </span>
+            </label>
+            <label class="method-label">
+              <input type="radio" name="payoutMethod" value="cash" class="radio-input" />
+              <span class="method-btn">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                Dinheiro
+              </span>
+            </label>
+            <label class="method-label">
+              <input type="radio" name="payoutMethod" value="transfer" class="radio-input" />
+              <span class="method-btn">
+                <i class="fa-solid fa-building-columns"></i>
+                Transferência
+              </span>
+            </label>
+            <label class="method-label">
+              <input type="radio" name="payoutMethod" value="card" class="radio-input" />
+              <span class="method-btn">
+                <i class="fa-regular fa-credit-card"></i>
+                Cartão
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="payoutNotes" class="form-label">Observações</label>
+          <textarea id="payoutNotes" class="form-textarea" placeholder="Observações sobre o repasse..." rows="2"></textarea>
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn--ghost" id="payoutModalCancel">Cancelar</button>
+        <button type="submit" form="payoutForm" class="btn btn--primary" id="savePayoutBtn">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Salvar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- ===================== MODAL: Confirmação de Exclusão ===================== -->
   <div class="modal-overlay" id="deleteConfirmOverlay" aria-hidden="true">
     <div class="modal modal--confirm" id="deleteConfirmModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
@@ -485,6 +659,8 @@
   <script src="../js/sidebar.js" defer></script>
   <script src="../js/modals.js" defer></script>
   <script src="../js/profile.js" defer></script>
+  <script src="../js/repasses.js" defer></script>
+  <script src="../js/saidas.js" defer></script>
   <script src="../js/financas.js" defer></script>
 </body>
 </html>

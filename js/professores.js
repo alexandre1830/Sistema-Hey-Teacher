@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let teachers        = [];
   let allClasses      = [];
   let allStudents     = [];
+  let allRates        = [];
+  let rateTeacherId   = null;
   let pendingRemoveId = null;
 
   const grid    = document.getElementById('teachersGrid');
@@ -18,14 +20,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ====== Carregar ====== */
   async function load() {
     try {
-      const [res, classes, students] = await Promise.all([
+      const [res, classes, students, rates] = await Promise.all([
         storage.manageTeachers('list'),
         storage.getClasses(),
         storage.getStudents(),
+        storage.getTeacherRates(),
       ]);
       teachers    = res.teachers || [];
       allClasses  = classes;
       allStudents = students;
+      allRates    = rates;
       render();
     } catch (err) {
       if (grid) grid.innerHTML = `<div class="empty-state">
@@ -44,6 +48,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const students  = allStudents.filter(s =>
       (s.status || 'active') === 'active' && (s.classId ? classIds.has(s.classId) : s.teacherId === tid));
     return { classes: classes.length, students: students.length };
+  }
+
+  /* Valor em vigor hoje e, se houver, o próximo já marcado */
+  function rateText(tid) {
+    const now = HT.payouts.rateAt(allRates, tid, utils.getCurrentDate());
+    if (now === null) return 'Valor por aula não definido';
+    const next = allRates.find(r => r.teacherId === tid && r.validFrom > utils.getCurrentDate());
+    return `${utils.formatCurrency(now)} por aula`
+      + (next && next.amount !== now ? ` (${utils.formatCurrency(next.amount)} a partir de ${utils.formatDate(next.validFrom)})` : '');
   }
 
   function render() {
@@ -82,11 +95,14 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="student-card-meta">
             <div class="student-card-meta-item"><i class="fa-solid fa-users"></i>${load.classes} turma${load.classes !== 1 ? 's' : ''}</div>
             <div class="student-card-meta-item"><i class="fa-solid fa-user-graduate"></i>${load.students} aluno${load.students !== 1 ? 's' : ''} ativo${load.students !== 1 ? 's' : ''}</div>
+            <div class="student-card-meta-item"><i class="fa-solid fa-money-bill-wave"></i>${rateText(t.id)}</div>
             <div class="student-card-meta-item"><i class="fa-regular fa-clock"></i>${lastSeen}</div>
           </div>
           <div class="student-card-footer">
             ${status}
             <div class="table-row-actions">
+              <button class="action-btn action-btn--edit" data-action="rate" data-id="${t.id}" title="Valor por aula" aria-label="Valor por aula de ${utils.escapeHtml(t.name || t.email)}">
+                <i class="fa-solid fa-dollar-sign"></i></button>
               ${t.pending ? `<button class="action-btn action-btn--edit" data-action="resend" data-email="${t.email}" title="Reenviar convite">
                 <i class="fa-solid fa-paper-plane"></i></button>` : ''}
               <button class="action-btn action-btn--delete" data-action="remove" data-id="${t.id}" title="Remover acesso">
@@ -96,6 +112,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>`;
     }).join('');
 
+    grid.querySelectorAll('[data-action="rate"]').forEach(btn =>
+      btn.addEventListener('click', () => openRate(btn.dataset.id)));
     grid.querySelectorAll('[data-action="resend"]').forEach(btn =>
       btn.addEventListener('click', () => resend(btn)));
     grid.querySelectorAll('[data-action="remove"]').forEach(btn =>
@@ -142,6 +160,108 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  /* ====== Valor por aula ====== */
+  function tomorrow() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return utils.toLocalDate(d);
+  }
+
+  function openRate(tid) {
+    const t = teachers.find(x => x.id === tid);
+    if (!t) return;
+    rateTeacherId = tid;
+    document.getElementById('rateForm').reset();
+    document.getElementById('rateAmountError').textContent = '';
+    document.getElementById('rateFromError').textContent   = '';
+    document.getElementById('rateTeacherName').textContent = t.name || t.email;
+    renderRateHistory();
+    modals.open('rateModalOverlay');
+    setTimeout(() => document.getElementById('rateAmount')?.focus(), 300);
+  }
+
+  /* O primeiro valor vale para tudo; os seguintes, só da data escolhida em diante */
+  function renderRateHistory() {
+    const own   = allRates.filter(r => r.teacherId === rateTeacherId);
+    const today = utils.getCurrentDate();
+    const now   = own.filter(r => r.validFrom <= today).pop() || own[0];
+
+    document.getElementById('rateFromGroup').hidden = !own.length;
+    document.getElementById('rateFrom').min   = today;
+    document.getElementById('rateFrom').value = tomorrow();
+    document.getElementById('rateHint').textContent = own.length
+      ? 'As aulas anteriores a essa data continuam com o valor antigo.'
+      : 'O primeiro valor vale também para as aulas que o professor já deu.';
+
+    document.getElementById('rateHistoryGroup').hidden = !own.length;
+    const list = document.getElementById('rateHistory');
+    list.innerHTML = own.map((r, i) => `
+      <div class="payment-record">
+        <span class="payment-record-ref">${i ? `A partir de ${utils.formatDate(r.validFrom)}` : 'Valor inicial'}</span>
+        <span class="payment-record-amount">${utils.formatCurrency(r.amount)}</span>
+        ${r === now ? '<span class="badge badge--active">Em vigor</span>' : r.validFrom > today ? '<span class="badge badge--pending">Agendado</span>' : ''}
+        <div class="payment-record-actions">
+          <button type="button" class="action-btn action-btn--delete" data-id="${r.id}" title="Excluir valor" aria-label="Excluir o valor de ${utils.formatCurrency(r.amount)}">
+            <i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).reverse().join('');
+    list.querySelectorAll('.action-btn--delete').forEach(btn =>
+      btn.addEventListener('click', () => removeRate(btn)));
+  }
+
+  /* Dois cliques: excluir um valor muda o preço das aulas que usavam ele */
+  async function removeRate(btn) {
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = '1';
+      btn.closest('.payment-record').querySelector('.payment-record-ref').textContent =
+        'Clique de novo para excluir. As aulas desse período serão recalculadas.';
+      return;
+    }
+    btn.disabled = true;
+    try {
+      await storage.deleteTeacherRate(btn.dataset.id);
+      allRates = await storage.getTeacherRates();
+      utils.showToast('Valor excluído.', 'warning');
+    } catch (err) {
+      utils.showToast('Erro ao excluir o valor.', 'error');
+      console.error(err);
+    }
+    renderRateHistory();
+    render();
+  }
+
+  document.getElementById('rateCancel')?.addEventListener('click', () => modals.close('rateModalOverlay'));
+
+  document.getElementById('rateForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const amount    = utils.getInputValue('rateAmount');
+    const first     = !allRates.some(r => r.teacherId === rateTeacherId);
+    const validFrom = first ? utils.getCurrentDate() : utils.getInputValue('rateFrom');
+    const amountErr = document.getElementById('rateAmountError');
+    const fromErr   = document.getElementById('rateFromError');
+    amountErr.textContent = !(Number(amount) > 0) ? 'Informe o valor.' : '';
+    fromErr.textContent   = validFrom < utils.getCurrentDate() ? 'Escolha hoje ou uma data futura.' : '';
+    if (amountErr.textContent || fromErr.textContent) return;
+
+    const t   = teachers.find(x => x.id === rateTeacherId);
+    const btn = document.getElementById('rateSave');
+    btn.classList.add('is-loading');
+    try {
+      await storage.saveTeacherRate({
+        teacherId: t.id, teacherName: t.name || t.email, amount: Number(amount), validFrom,
+      });
+      allRates = await storage.getTeacherRates();
+      modals.close('rateModalOverlay');
+      utils.showToast('Valor por aula salvo!', 'success');
+      render();
+    } catch (err) {
+      utils.showToast('Erro ao salvar o valor. Tente novamente.', 'error');
+      console.error(err);
+    } finally {
+      btn.classList.remove('is-loading');
+    }
+  });
+
   /* ====== Reenviar convite ====== */
   async function resend(btn) {
     btn.disabled = true;
@@ -162,7 +282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     pendingRemoveId = id;
     document.getElementById('removeConfirmDesc').textContent =
       `Remover o acesso de "${t.name || t.email}"? A conta será apagada e as turmas e alunos dele ficarão sem professor. ` +
-      'As frequências que ele registrou continuam no sistema.';
+      'As frequências que ele registrou e os repasses dele continuam no sistema.';
     modals.open('removeConfirmOverlay');
   }
 

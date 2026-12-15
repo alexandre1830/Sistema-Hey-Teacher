@@ -180,6 +180,43 @@
     </div>
   </div>
 
+  <!-- ===================== MODAL: Valor por aula ===================== -->
+  <div class="modal-overlay" id="rateModalOverlay" aria-hidden="true">
+    <div class="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="rateModalTitle">Valor por aula</h3>
+        <button class="modal-close" aria-label="Fechar modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form class="modal-body" id="rateForm" novalidate>
+        <p class="text-muted" id="rateTeacherName"></p>
+        <div class="form-group">
+          <label for="rateAmount" class="form-label">Valor (R$) <span class="required">*</span></label>
+          <input type="number" id="rateAmount" class="form-input" placeholder="0,00" min="0" step="0.01" />
+          <span class="form-error" id="rateAmountError"></span>
+        </div>
+        <div class="form-group" id="rateFromGroup">
+          <label for="rateFrom" class="form-label">Vale a partir de <span class="required">*</span></label>
+          <input type="date" id="rateFrom" class="form-input" />
+          <span class="form-error" id="rateFromError"></span>
+        </div>
+        <span class="form-hint" id="rateHint"></span>
+        <div class="form-group" id="rateHistoryGroup">
+          <span class="form-label">Histórico</span>
+          <div class="payment-record-list" id="rateHistory"></div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--ghost" id="rateCancel">Cancelar</button>
+        <button type="submit" form="rateForm" class="btn btn--primary" id="rateSave">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== MODAL: Confirmar remoção ===================== -->
   <div class="modal-overlay" id="removeConfirmOverlay" aria-hidden="true">
     <div class="modal modal--confirm" role="alertdialog" aria-modal="true" aria-labelledby="removeConfirmTitle" aria-describedby="removeConfirmDesc">
@@ -212,6 +249,7 @@
   <script src="../js/sidebar.js" defer></script>
   <script src="../js/modals.js" defer></script>
   <script src="../js/profile.js" defer></script>
+  <script src="../js/repasses.js" defer></script>
   <script src="../js/professores.js" defer></script>
 </body>
 </html>

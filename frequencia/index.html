@@ -226,6 +226,17 @@
         <div class="results-count" id="attCount" aria-live="polite"></div>
       </section>
 
+      <!-- Reposições em aberto (só aparece quando há alguma) -->
+      <section class="table-section d-none" id="makeupsSection" aria-labelledby="makeupsTitle">
+        <div class="table-card">
+          <div class="table-card-header">
+            <h3 class="table-card-title" id="makeupsTitle">Reposições em aberto</h3>
+            <span class="badge badge--pending" id="makeupsCount">0</span>
+          </div>
+          <div id="makeupsList"></div>
+        </div>
+      </section>
+
       <!-- Attendance Table -->
       <section class="table-section" aria-label="Registros de frequência">
         <div class="table-card">
