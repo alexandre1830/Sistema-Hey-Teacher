@@ -513,6 +513,51 @@ HT.storage = (() => {
     return data.map(t => ({ id: t.id, name: t.name || t.email || 'Professor', email: t.email || '' }));
   }
 
+  /* ---------- Ficha do professor (só o admin) ----------
+     Nome e telefone ficam no perfil, que o próprio professor também edita;
+     o resto fica em teacher_details, que ele não vê */
+  async function getTeacherDetails() {
+    const sid = await _schoolId();
+    const [profiles, details] = await Promise.all([
+      db.from('profiles').select('id, phone').eq('role', 'teacher'),
+      db.from('teacher_details').select('*').eq('user_id', sid),
+    ]);
+    if (profiles.error || details.error) throw profiles.error || details.error;
+    const byId = new Map(details.data.map(d => [d.teacher_id, d]));
+    return new Map(profiles.data.map(p => {
+      const d = byId.get(p.id) || {};
+      return [p.id, {
+        phone:     p.phone      || '',
+        birthDate: d.birth_date || '',
+        email:     d.email      || '',   // contato; vazio = o mesmo do login
+        address:   d.address    || '',
+        pixKey:    d.pix_key    || '',
+        notes:     d.notes      || '',
+      }];
+    }));
+  }
+
+  async function saveTeacherDetails(teacherId, d) {
+    const sid = await _schoolId();
+    /* select: sem permissão o banco não acusa erro, só não altera nenhuma linha */
+    const { data, error } = await db.from('profiles')
+      .update({ name: d.name, phone: d.phone || null }).eq('id', teacherId).select('id');
+    if (error) throw error;
+    if (!data.length) throw new Error('Professor não encontrado.');
+
+    const { error: detailsError } = await db.from('teacher_details').upsert({
+      teacher_id: teacherId,
+      user_id:    sid,
+      birth_date: d.birthDate || null,
+      email:      d.email     || null,
+      address:    d.address   || null,
+      pix_key:    d.pixKey    || null,
+      notes:      d.notes     || null,
+      updated_at: new Date().toISOString(),
+    });
+    if (detailsError) throw detailsError;
+  }
+
   /* ---------- Valor por aula (cada mudança é uma linha, com a data em que passa a valer) ---------- */
   async function getTeacherRates() {
     const sid = await _schoolId();
@@ -887,6 +932,7 @@ HT.storage = (() => {
     getPayments,   getStudentPayments,   savePayment,   deletePayment,
     getProfile, saveProfile,
     getContext, getTeachers, manageTeachers,
+    getTeacherDetails, saveTeacherDetails,
     getTeacherRates,   saveTeacherRate,   deleteTeacherRate,
     getTeacherPayouts, saveTeacherPayout, deleteTeacherPayout,
     getProgressCategories, saveProgressCategory, deleteProgressCategory,

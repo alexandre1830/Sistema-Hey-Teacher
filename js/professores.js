@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PROFESSORES.JS — Convites e acesso dos professores (somente admin)
+   PROFESSORES.JS — Convites, ficha, valor por aula e acesso dos professores (somente admin)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -11,8 +11,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   let allClasses      = [];
   let allStudents     = [];
   let allRates        = [];
+  let details         = new Map();   // ficha de cada professor
   let rateTeacherId   = null;
+  let infoTeacherId   = null;
   let pendingRemoveId = null;
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const grid    = document.getElementById('teachersGrid');
   const countEl = document.getElementById('teachersCount');
@@ -20,16 +24,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ====== Carregar ====== */
   async function load() {
     try {
-      const [res, classes, students, rates] = await Promise.all([
+      const [res, classes, students, rates, info] = await Promise.all([
         storage.manageTeachers('list'),
         storage.getClasses(),
         storage.getStudents(),
         storage.getTeacherRates(),
+        storage.getTeacherDetails(),
       ]);
       teachers    = res.teachers || [];
       allClasses  = classes;
       allStudents = students;
       allRates    = rates;
+      details     = info;
       render();
     } catch (err) {
       if (grid) grid.innerHTML = `<div class="empty-state">
@@ -84,12 +90,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         : `Convidado em ${t.invitedAt ? utils.formatDate(utils.toLocalDate(t.invitedAt)) : '—'}`;
 
       return `
-        <div class="student-card" data-id="${t.id}">
+        <div class="student-card teacher-card" data-id="${t.id}">
           <div class="student-card-header">
-            <div class="student-card-avatar">${utils.getInitials(t.name || t.email)}</div>
+            <div class="student-card-avatar">${utils.escapeHtml(utils.getInitials(t.name || t.email))}</div>
             <div class="student-card-info">
-              <div class="student-card-name">${t.name || '—'}</div>
-              <div class="student-card-level">${t.email}</div>
+              <div class="student-card-name">${utils.escapeHtml(t.name || '—')}</div>
+              <div class="student-card-level teacher-card-email">${utils.escapeHtml(details.get(t.id)?.email || t.email)}</div>
             </div>
           </div>
           <div class="student-card-meta">
@@ -100,25 +106,77 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <div class="student-card-footer">
             ${status}
-            <div class="table-row-actions">
-              <button class="action-btn action-btn--edit" data-action="rate" data-id="${t.id}" title="Valor por aula" aria-label="Valor por aula de ${utils.escapeHtml(t.name || t.email)}">
-                <i class="fa-solid fa-dollar-sign"></i></button>
-              ${t.pending ? `<button class="action-btn action-btn--edit" data-action="resend" data-email="${t.email}" title="Reenviar convite">
-                <i class="fa-solid fa-paper-plane"></i></button>` : ''}
-              <button class="action-btn action-btn--delete" data-action="remove" data-id="${t.id}" title="Remover acesso">
-                <i class="fa-solid fa-user-slash"></i></button>
-            </div>
+            ${HT.menu.button(t.name || t.email)}
           </div>
         </div>`;
     }).join('');
 
-    grid.querySelectorAll('[data-action="rate"]').forEach(btn =>
-      btn.addEventListener('click', () => openRate(btn.dataset.id)));
-    grid.querySelectorAll('[data-action="resend"]').forEach(btn =>
-      btn.addEventListener('click', () => resend(btn)));
-    grid.querySelectorAll('[data-action="remove"]').forEach(btn =>
-      btn.addEventListener('click', () => confirmRemove(btn.dataset.id)));
+    grid.querySelectorAll('[data-action="menu"]').forEach(btn =>
+      btn.addEventListener('click', () => openMenu(btn)));
   }
+
+  /* ====== Menu do professor ====== */
+  function openMenu(btn) {
+    const t = teachers.find(x => x.id === btn.closest('.student-card').dataset.id);
+    HT.menu.toggle(btn, {
+      info:   () => openInfo(t),
+      rate:   () => openRate(t.id),
+      ...(t.pending ? { resend: () => resend(t) } : {}),
+      remove: () => confirmRemove(t.id),
+    });
+  }
+
+  /* ====== Ficha do professor ====== */
+  const INFO_FIELDS = {
+    phone: 'infoPhone', birthDate: 'infoBirthDate', address: 'infoAddress', pixKey: 'infoPixKey', notes: 'infoNotes',
+  };
+
+  function openInfo(t) {
+    const d = details.get(t.id) || {};
+    infoTeacherId = t.id;
+    ['infoNameError', 'infoEmailError', 'infoBirthDateError'].forEach(id => utils.setTextContent(id, ''));
+    utils.setInputValue('infoName',  t.name);
+    utils.setInputValue('infoEmail', d.email || t.email);
+    Object.entries(INFO_FIELDS).forEach(([key, id]) => utils.setInputValue(id, d[key]));
+    document.getElementById('infoBirthDate').max = utils.getCurrentDate();
+    utils.setTextContent('infoEmailHint', `Só para contato. O login continua sendo ${t.email}.`);
+    modals.open('infoModalOverlay');
+  }
+
+  document.getElementById('infoCancel')?.addEventListener('click', () => modals.close('infoModalOverlay'));
+
+  document.getElementById('infoForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const t     = teachers.find(x => x.id === infoTeacherId);
+    const name  = utils.getInputValue('infoName');
+    const email = utils.getInputValue('infoEmail').toLowerCase();
+    const data  = Object.fromEntries(Object.entries(INFO_FIELDS).map(([key, id]) => [key, utils.getInputValue(id)]));
+
+    const errors = {
+      infoNameError:      name ? '' : 'Informe o nome.',
+      infoEmailError:     !email || EMAIL_RE.test(email) ? '' : 'E-mail inválido.',
+      infoBirthDateError: document.getElementById('infoBirthDate').validity.valid ? '' : 'Confira a data.',
+    };
+    Object.entries(errors).forEach(([id, text]) => utils.setTextContent(id, text));
+    if (Object.values(errors).some(Boolean)) return;
+
+    const btn = document.getElementById('infoSave');
+    btn.classList.add('is-loading');
+    try {
+      /* Igual ao login: não guarda cópia */
+      await storage.saveTeacherDetails(t.id, { ...data, name, email: email === t.email.toLowerCase() ? '' : email });
+      t.name  = name;
+      details = await storage.getTeacherDetails();
+      modals.close('infoModalOverlay');
+      utils.showToast('Informações salvas!', 'success');
+      render();
+    } catch (err) {
+      utils.showToast('Erro ao salvar as informações. Tente novamente.', 'error');
+      console.error(err);
+    } finally {
+      btn.classList.remove('is-loading');
+    }
+  });
 
   /* ====== Convidar ====== */
   function openInvite() {
@@ -143,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const email = utils.getInputValue('teacherEmail').toLowerCase();
     let valid = true;
     if (!name) { nameErr.textContent = 'Informe o nome.'; valid = false; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailErr.textContent = 'E-mail inválido.'; valid = false; }
+    if (!EMAIL_RE.test(email)) { emailErr.textContent = 'E-mail inválido.'; valid = false; }
     if (!valid) return;
 
     const btn = document.getElementById('inviteSend');
@@ -263,15 +321,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ====== Reenviar convite ====== */
-  async function resend(btn) {
-    btn.disabled = true;
+  async function resend(t) {
     try {
-      await storage.manageTeachers('resend', { email: btn.dataset.email, redirectTo: HT.auth.ROOT + 'index.html' });
+      await storage.manageTeachers('resend', { email: t.email, redirectTo: HT.auth.ROOT + 'index.html' });
       utils.showToast('Convite reenviado!', 'success');
     } catch (err) {
       utils.showToast(err.message, 'error');
-    } finally {
-      btn.disabled = false;
     }
   }
 
@@ -281,7 +336,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!t) return;
     pendingRemoveId = id;
     document.getElementById('removeConfirmDesc').textContent =
-      `Remover o acesso de "${t.name || t.email}"? A conta será apagada e as turmas e alunos dele ficarão sem professor. ` +
+      `Remover o acesso de "${t.name || t.email}"? A conta e as informações pessoais dele (inclusive a chave PIX) serão apagadas, e as turmas e alunos dele ficarão sem professor. ` +
       'As frequências que ele registrou e os repasses dele continuam no sistema.';
     modals.open('removeConfirmOverlay');
   }

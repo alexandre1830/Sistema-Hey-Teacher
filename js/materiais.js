@@ -72,8 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const isCanva = link => /(^|\.)canva\.(com|link)$/.test(new URL(link).hostname);
 
   function menuButton(name) {
-    return !isAdmin ? '' : `
-      <button class="action-btn mat-menu-btn" data-action="menu" aria-expanded="false" aria-label="Opções de ${esc(name)}"><i class="fa-solid fa-ellipsis-vertical"></i></button>`;
+    return isAdmin ? HT.menu.button(name) : '';
   }
 
   function folderCard(f) {
@@ -425,54 +424,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       await load();
     }));
 
-  /* ====== Menu de três pontos ====== */
-  /* Um só menu para todos os cards, na camada superior (popover): não é cortado
-     pelo card e já fecha com Esc ou clique fora */
-  const menu   = $('itemMenu');
-  const isOpen = () => menu.matches(':popover-open');
-  let menuBtn     = null;    // botão que abriu o menu
-  let menuActions = null;    // { edit, delete } do item
-  let closing     = false;   // clique no mesmo botão com o menu aberto: só fecha
-
-  document.addEventListener('pointerdown', (e) => {
-    closing = isOpen() && !!menuBtn?.contains(e.target);
-  });
-
-  function toggleMenu(btn, actions) {
-    if (closing) { closing = false; return; }
-    menuBtn     = btn;
-    menuActions = actions;
-    menu.showPopover();
-    btn.setAttribute('aria-expanded', 'true');
-    /* Alinhado à direita do botão; sobe se não couber embaixo */
-    const b = btn.getBoundingClientRect();
-    const below = b.bottom + 4;
-    menu.style.left = `${Math.max(8, b.right - menu.offsetWidth)}px`;
-    menu.style.top  = `${below + menu.offsetHeight > innerHeight - 8 ? b.top - 4 - menu.offsetHeight : below}px`;
-    menu.querySelector('button').focus({ preventScroll: true });
-  }
-
-  menu.addEventListener('beforetoggle', (e) => {
-    if (e.newState === 'closed') menuBtn?.setAttribute('aria-expanded', 'false');
-  });
-
-  menu.addEventListener('click', (e) => {
-    const action = e.target.closest('[data-action]')?.dataset.action;
-    if (!action) return;
-    menu.hidePopover();
-    menuActions[action]();
-  });
-
-  /* O menu não acompanha a página */
-  ['scroll', 'resize'].forEach(type =>
-    window.addEventListener(type, () => { if (isOpen()) menu.hidePopover(); }, { capture: true, passive: true }));
-
   /* ====== Eventos ====== */
   $('foldersGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action="menu"]');
     if (!btn) return;
     const folder = findFolder(btn.closest('.mat-folder').dataset.id);
-    toggleMenu(btn, { edit: () => openFolderForm(folder), delete: () => confirmDeleteFolder(folder) });
+    HT.menu.toggle(btn, { edit: () => openFolderForm(folder), delete: () => confirmDeleteFolder(folder) });
   });
 
   $('materialsGrid').addEventListener('click', (e) => {
@@ -480,7 +437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btn?.dataset.action === 'retry') { load(); return; }
     const m = materials.find(x => x.id === e.target.closest('.mat-card')?.dataset.id);
     if (!m) return;
-    if (btn) toggleMenu(btn, { edit: () => openMaterialForm(m), delete: () => confirmDeleteMaterial(m) });
+    if (btn) HT.menu.toggle(btn, { edit: () => openMaterialForm(m), delete: () => confirmDeleteMaterial(m) });
     else     openPreview(m);
   });
 

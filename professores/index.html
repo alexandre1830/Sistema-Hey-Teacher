@@ -180,6 +180,72 @@
     </div>
   </div>
 
+  <!-- ===== Menu de três pontos do professor ===== -->
+  <div class="mat-menu" id="itemMenu" popover>
+    <button type="button" data-action="info"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Informações</button>
+    <button type="button" data-action="rate"><i class="fa-solid fa-dollar-sign" aria-hidden="true"></i> Valor por aula</button>
+    <button type="button" data-action="resend"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Reenviar convite</button>
+    <button type="button" class="mat-menu-danger" data-action="remove"><i class="fa-solid fa-user-slash" aria-hidden="true"></i> Remover acesso</button>
+  </div>
+
+  <!-- ===================== MODAL: Informações do professor ===================== -->
+  <div class="modal-overlay" id="infoModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="infoModalTitle">Informações do Professor</h3>
+        <button class="modal-close" aria-label="Fechar modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form class="modal-body" id="infoForm" autocomplete="off" novalidate>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label for="infoName" class="form-label">Nome <span class="required">*</span></label>
+            <input type="text" id="infoName" class="form-input" />
+            <span class="form-error" id="infoNameError"></span>
+          </div>
+          <div class="form-group">
+            <label for="infoBirthDate" class="form-label">Data de nascimento</label>
+            <input type="date" id="infoBirthDate" class="form-input" min="1900-01-01" />
+            <span class="form-error" id="infoBirthDateError"></span>
+          </div>
+        </div>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label for="infoEmail" class="form-label">E-mail</label>
+            <input type="email" id="infoEmail" class="form-input" placeholder="professor@email.com" />
+            <span class="form-error" id="infoEmailError"></span>
+            <span class="form-hint" id="infoEmailHint"></span>
+          </div>
+          <div class="form-group">
+            <label for="infoPhone" class="form-label">Telefone</label>
+            <input type="tel" id="infoPhone" class="form-input" placeholder="(00) 00000-0000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="infoAddress" class="form-label">Endereço</label>
+          <textarea id="infoAddress" class="form-textarea" placeholder="Rua, número, bairro, cidade, CEP" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="infoPixKey" class="form-label">Chave PIX</label>
+          <input type="text" id="infoPixKey" class="form-input" placeholder="CPF, e-mail, telefone ou chave aleatória" spellcheck="false" />
+        </div>
+        <div class="form-group">
+          <label for="infoNotes" class="form-label">Observações</label>
+          <textarea id="infoNotes" class="form-textarea" placeholder="Anotações sobre o professor..." rows="3"></textarea>
+          <span class="form-hint">Desta ficha, o professor só vê o nome e o telefone.</span>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--ghost" id="infoCancel">Cancelar</button>
+        <button type="submit" form="infoForm" class="btn btn--primary" id="infoSave">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== MODAL: Valor por aula ===================== -->
   <div class="modal-overlay" id="rateModalOverlay" aria-hidden="true">
     <div class="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="rateModalTitle">
@@ -250,6 +316,7 @@
   <script src="../js/modals.js" defer></script>
   <script src="../js/profile.js" defer></script>
   <script src="../js/repasses.js" defer></script>
+  <script src="../js/menu.js" defer></script>
   <script src="../js/professores.js" defer></script>
 </body>
 </html>

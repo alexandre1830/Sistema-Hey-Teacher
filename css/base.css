@@ -3158,6 +3158,7 @@ a.stat-card:hover {
   font-weight: 600;
   color: inherit;
 }
+.mat-menu button[hidden] { display: none; }
 .mat-menu button:hover { background: var(--gray-100); }
 .mat-menu i { width: 16px; text-align: center; color: var(--gray-400); }
 .mat-menu .mat-menu-danger,
@@ -3230,3 +3231,8 @@ a.stat-card:hover {
 .makeup-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 12px 20px; }
 .makeup-row + .makeup-row { border-top: 1px solid var(--gray-100); }
 .makeup-row-title { font-weight: 600; }
+
+/* Professores */
+.teacher-card-email { overflow-wrap: anywhere; }
+.teacher-card .student-card-footer { flex-wrap: nowrap; gap: 4px; }
+.teacher-card .mat-menu-btn { margin-right: -8px; }
