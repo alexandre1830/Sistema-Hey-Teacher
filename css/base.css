@@ -3234,7 +3234,9 @@ a.stat-card:hover {
   .finance-summary-section.salary-summary > :first-child { grid-column: auto; }
 }
 .salary-note { margin: -8px 0 24px; max-width: 70ch; }
+.salary-chart { margin-bottom: 24px; }
 .salary-payments { margin-top: 14px; max-width: 560px; }
+.salary-payments small { display: block; margin-top: 2px; font-size: .75rem; font-weight: 400; color: var(--text-secondary); }
 .salary-payments .payment-record { padding: 12px 14px; font-size: .875rem; background: var(--surface); border: 1px solid var(--gray-200); }
 
 /* Frequência: reposições em aberto */

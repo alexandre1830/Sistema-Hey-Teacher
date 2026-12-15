@@ -192,7 +192,22 @@
 
         <p class="salary-note text-small text-muted">A projeção soma as aulas já dadas e as agendadas até o fim do mês. Aula com falta justificada só conta quando a reposição é dada.</p>
 
-        <section class="payments-section" aria-label="Pagamentos recebidos">
+        <div class="chart-card chart-card--bar salary-chart">
+          <div class="chart-card-header">
+            <h3 class="chart-title">
+              <i class="fa-solid fa-chart-column"></i>
+              Salário por Mês
+            </h3>
+            <select class="form-select form-select--sm" id="salaryChartYear" aria-label="Selecionar ano">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="salaryChart" aria-label="Gráfico do salário recebido em cada mês" role="img"></canvas>
+          </div>
+        </div>
+
+        <section class="payments-section" aria-label="Histórico de pagamentos recebidos">
           <div class="section-header">
             <h3 class="section-title">
               <i class="fa-solid fa-circle-check section-title-icon"></i>

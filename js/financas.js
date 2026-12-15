@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let  sortField      = 'student';
   let  sortDir        = 'asc';
   let  pendingDelete   = null;     // função que exclui o item da janela de confirmação
-  let  revenueChart    = null;
+  let  revenueChart    = null;     // barras por mês: receita (admin) ou salário (professor)
+  let  chartYear       = new Date().getFullYear();
   let  statusChart     = null;
 
   /* ====== Refs ====== */
@@ -225,20 +226,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function initCharts() {
     if (typeof Chart !== 'undefined') applyChartTheme();
-    initRevenueChart();
+    initRevenueChart('revenueChart');
     initStatusChart();
   }
 
-  function initRevenueChart() {
-    const canvas = document.getElementById('revenueChart');
+  function initRevenueChart(id) {
+    const canvas = document.getElementById(id);
     if (!canvas || typeof Chart === 'undefined') return;
 
-    const yearSel = document.getElementById('revenueChartYear');
-    const year    = new Date().getFullYear();
+    const yearSel = document.getElementById(id + 'Year');
+    const year    = chartYear;
     if (yearSel) {
       yearSel.innerHTML = [year-1, year, year+1].map(y =>
         `<option value="${y}"${y===year?' selected':''}>${y}</option>`).join('');
-      yearSel.addEventListener('change', updateCharts);
+      yearSel.addEventListener('change', () => { chartYear = Number(yearSel.value); updateCharts(); });
     }
 
     const ctx = canvas.getContext('2d');
@@ -264,14 +265,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  /* Total recebido no mês: mensalidades pagas ou, para o professor, o próprio salário */
+  function receivedIn(ref) {
+    if (isTeacher) return HT.salario.receivedIn(ref);
+    return allPayments
+      .filter(p => p.reference === ref && p.status === 'paid' && counts(p))
+      .reduce((s, p) => s + Number(p.amount), 0);
+  }
+
   function getRevenueData(year) {
     const months  = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-    const data    = months.map((_, i) => {
-      const ref      = `${year}-${String(i+1).padStart(2,'0')}`;
-      const payments = allPayments
-        .filter(p => p.reference === ref && p.status === 'paid' && counts(p));
-      return payments.reduce((s, p) => s + Number(p.amount), 0);
-    });
+    const data    = months.map((_, i) => receivedIn(`${year}-${String(i+1).padStart(2,'0')}`));
 
     return {
       labels: months,
@@ -348,8 +352,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function updateCharts() {
     if (revenueChart) {
-      const year = Number(document.getElementById('revenueChartYear')?.value) || new Date().getFullYear();
-      revenueChart.data = getRevenueData(year);
+      revenueChart.data = getRevenueData(chartYear);
       revenueChart.update();
     }
     if (statusChart) {
@@ -730,6 +733,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     setPeriod(currentMonth);      // o mês aparece enquanto os dados carregam
     await HT.salario.init();
     setPeriod(currentMonth);
+    if (typeof Chart !== 'undefined') applyChartTheme();
+    initRevenueChart('salaryChart');
     return;
   }
 

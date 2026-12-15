@@ -1,7 +1,7 @@
 /* ==========================================================================
    SALARIO.JS — Finanças do professor: só o próprio salário
    Usa o mesmo cálculo da tela de Saídas do admin (repasses.js), então os dois
-   veem os mesmos valores. O mês é controlado por financas.js.
+   veem os mesmos valores. O mês e o gráfico são controlados por financas.js.
    ========================================================================== */
 
 window.HT = window.HT || {};
@@ -17,6 +17,7 @@ HT.salario = (() => {
   async function init() {
     try {
       data = await storage.getMySalary();
+      renderHistory();
     } catch (err) {
       console.error(err);
       document.getElementById('salaryPayments').innerHTML = `
@@ -37,20 +38,34 @@ HT.salario = (() => {
     utils.setTextContent('salLessons',       me.done.count);
     utils.setTextContent('salLessonsNote',   me.rate === null ? 'Valor por aula ainda não definido' : `${money(me.rate)} por aula`);
     utils.setTextContent('salPaid',          money(me.paid));
-    utils.setTextContent('salPaidNote',      plural(me.payments.length, 'pagamento', 'pagamentos'));
+    const last = me.payments[me.payments.length - 1];
+    utils.setTextContent('salPaidNote',      last ? `Pago em ${utils.formatDate(last.paidDate)}` : 'Nenhum pagamento neste mês');
+  }
 
-    document.getElementById('salaryPayments').innerHTML = me.payments.length
-      ? me.payments.map(p => `
+  /* Histórico completo, do mês mais recente para o mais antigo (não muda com o mês escolhido) */
+  function renderHistory() {
+    const list = [...data.payouts].sort((a, b) =>
+      b.reference.localeCompare(a.reference) || b.paidDate.localeCompare(a.paidDate));
+
+    document.getElementById('salaryPayments').innerHTML = list.length
+      ? list.map(p => `
         <div class="payment-record">
-          <span class="payment-record-ref">${utils.formatDate(p.paidDate)}${p.method ? ` · ${utils.escapeHtml(utils.formatMethod(p.method))}` : ''}</span>
+          <span class="payment-record-ref">${utils.formatMonthYear(p.reference)}
+            <small>Pago em ${utils.formatDate(p.paidDate)}${p.method ? ` · ${utils.escapeHtml(utils.formatMethod(p.method))}` : ''}</small>
+          </span>
           <span class="payment-record-amount">${money(p.amount)}</span>
         </div>`).join('')
       : `
         <div class="empty-state empty-state--sm">
           <i class="fa-solid fa-hand-holding-dollar empty-state-icon"></i>
-          <p>Nenhum pagamento registrado em ${utils.formatMonthYear(month)}</p>
+          <p>Nenhum pagamento registrado ainda</p>
         </div>`;
   }
 
-  return { init, render };
+  /* Salário recebido referente ao mês, para o gráfico */
+  function receivedIn(month) {
+    return (data?.payouts || []).filter(p => p.reference === month).reduce((sum, p) => sum + p.amount, 0);
+  }
+
+  return { init, render, receivedIn };
 })();
