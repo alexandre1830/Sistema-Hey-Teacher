@@ -103,6 +103,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       .reduce((sum, s) => sum + Number(s.monthlyFee), 0);
   }
 
+  /* Base de comparação do mês anterior: mês já encerrado vale o que foi recebido
+     (inclui quem saiu depois); mês em andamento ou futuro vale o projetado */
+  function getPreviousRevenue(month) {
+    const prev = utils.addMonths(month, -1);
+    if (prev >= utils.getCurrentMonth()) return getProjectedRevenue(prev);
+    return allPayments
+      .filter(p => p.reference === prev && p.status === 'paid' && counts(p))
+      .reduce((sum, p) => sum + Number(p.amount), 0);
+  }
+
   function sumAmount(list) {
     return list.reduce((s, p) => s + (p.counted ? Number(p.amount) : 0), 0);
   }
@@ -131,20 +141,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     const totalPaid    = sumAmount(payments.filter(p => p.status === 'paid'));
     const totalPending = sumAmount(payments.filter(p => p.status === 'pending'));
     const totalOverdue = sumAmount(payments.filter(p => p.status === 'overdue'));
+    const projected    = getProjectedRevenue(currentMonth);
 
-    utils.setTextContent('finTotalMonth',   utils.formatCurrency(getProjectedRevenue(currentMonth)));
+    utils.setTextContent('finTotalMonth',   utils.formatCurrency(projected));
     utils.setTextContent('finPaidMonth',    utils.formatCurrency(totalPaid));
     utils.setTextContent('finPendingMonth', utils.formatCurrency(totalPending));
     utils.setTextContent('finOverdueMonth', utils.formatCurrency(totalOverdue));
 
-    // Tendência vs mês anterior
-    const prevMonthPayments = allPayments
-      .filter(p => p.reference === utils.addMonths(currentMonth, -1) && p.status === 'paid' && counts(p));
-    const prevTotal = prevMonthPayments.reduce((s, p) => s + Number(p.amount), 0);
+    // Tendência: receita projetada do mês vs mês anterior
+    const prevTotal = getPreviousRevenue(currentMonth);
     const trendEl   = document.getElementById('finTrendValue');
     const trendIcon = document.querySelector('.stat-trend i');
     if (trendEl && prevTotal > 0) {
-      const pct = Math.round(((totalPaid - prevTotal) / prevTotal) * 100);
+      const pct = Math.round(((projected - prevTotal) / prevTotal) * 100);
       trendEl.textContent = `${Math.abs(pct)}%`;
       if (trendIcon) {
         trendIcon.className = pct >= 0 ? 'fa-solid fa-arrow-trend-up' : 'fa-solid fa-arrow-trend-down';
@@ -382,14 +391,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    // Agrupar por aluno
+    // Agrupar por aluno, em ordem alfabética
+    const studentName = sid => findStudent(sid)?.name || '';
     const byStudent = {};
     payments.forEach(p => {
       if (!byStudent[p.studentId]) byStudent[p.studentId] = [];
       byStudent[p.studentId].push(p);
     });
 
-    container.innerHTML = Object.entries(byStudent).map(([sid, plist]) => {
+    container.innerHTML = Object.entries(byStudent)
+      .sort(([a], [b]) => studentName(a).localeCompare(studentName(b), 'pt-BR'))
+      .map(([sid, plist]) => {
       const student = findStudent(sid);
       if (!student) return '';
 
@@ -443,7 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else if (sortField === 'status') {
         va = a.status; vb = b.status;
       } else { va = a[sortField]||''; vb = b[sortField]||''; }
-      const cmp = va < vb ? -1 : va > vb ? 1 : 0;
+      const cmp = String(va).localeCompare(String(vb), 'pt-BR');
       return sortDir === 'asc' ? cmp : -cmp;
     });
 
