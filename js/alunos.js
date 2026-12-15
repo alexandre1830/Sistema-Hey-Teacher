@@ -284,6 +284,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('studentClass')?.addEventListener('change', syncTeacherField);
 
+  /* Inativar encerra o contrato hoje (a data pode ser ajustada antes de salvar; término já
+     passado é mantido). Reativar limpa o término vencido, senão o aluno não seria cobrado */
+  document.getElementById('studentStatus')?.addEventListener('change', (e) => {
+    const today = utils.getCurrentDate();
+    const end   = utils.getInputValue('studentContractEnd');
+    if (e.target.value === 'inactive') {
+      if (!end || end > today) utils.setInputValue('studentContractEnd', today);
+    } else if (end && end <= today) {
+      const saved = findStudent(document.getElementById('studentId').value)?.contractEnd;
+      utils.setInputValue('studentContractEnd', saved > today ? saved : '');
+    }
+  });
+
   document.getElementById('addStudentBtn')?.addEventListener('click', () => openForm());
   document.getElementById('studentModalCancel')?.addEventListener('click', () => modals.close('studentModalOverlay'));
 
@@ -305,6 +318,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const id        = document.getElementById('studentId').value;
     const schedules = readStudentSchedules();
+    const status    = utils.getInputValue('studentStatus') || 'active';
+
+    /* Aluno que está sendo inativado agora nunca fica sem término */
+    const inactivating = status === 'inactive' && findStudent(id)?.status !== 'inactive';
+    const contractEnd  = utils.getInputValue('studentContractEnd')
+      || (inactivating ? utils.getCurrentDate() : null);
 
     const saveBtn = document.getElementById('studentModalSave');
     if (saveBtn) saveBtn.classList.add('is-loading');
@@ -318,7 +337,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         phone:         utils.getInputValue('studentPhone')         || '',
         origin:        utils.getInputValue('studentOrigin')        || '',
         occupation:    utils.getInputValue('studentOccupation')    || '',
-        status:        utils.getInputValue('studentStatus')        || 'active',
+        status,
         classId:       utils.getInputValue('studentClass')         || null,
         teacherId:     utils.getInputValue('studentTeacher')       || null,
         level,
@@ -327,7 +346,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         monthlyFee:    Number(utils.getInputValue('studentFee'))   || 0,
         payDay:        Number(utils.getInputValue('studentPayDay'))|| null,
         contractStart: utils.getInputValue('studentContractStart') || null,
-        contractEnd:   utils.getInputValue('studentContractEnd')   || null,
+        contractEnd,
       });
 
       modals.close('studentModalOverlay');

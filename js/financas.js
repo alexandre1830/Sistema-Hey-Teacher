@@ -55,15 +55,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     return start.startsWith(month) && due < start ? start : due;
   }
 
-  /* Aluno deve mensalidade no mês: ativo, com valor e dentro do contrato
-     (sem início de contrato, conta a partir do mês de cadastro) */
+  /* Aluno deve mensalidade no mês: com valor e dentro do contrato
+     (sem início de contrato, conta a partir do mês de cadastro).
+     Com término, só deve o que vence até esse dia; inativo sem término não deve nada */
   function isBillable(s, month) {
-    if ((s.status || 'active') !== 'active' || !(Number(s.monthlyFee) > 0)) return false;
+    if (!(Number(s.monthlyFee) > 0)) return false;
     const start = (s.contractStart || (s.createdAt ? utils.toLocalDate(s.createdAt) : '')).slice(0, 7);
-    const end   = (s.contractEnd || '').slice(0, 7);
     if (start && month < start) return false;
-    if (end   && month > end)   return false;
-    return true;
+    if (s.contractEnd) return dueDateFor(s, month) <= s.contractEnd;
+    return (s.status || 'active') === 'active';
+  }
+
+  /* Cobrança em aberto que venceria depois do término do contrato: não é mais devida */
+  function isAfterEnd(p) {
+    const s = findStudent(p.studentId);
+    return p.status !== 'paid' && !!s?.contractEnd && (p.dueDate || dueDateFor(s, p.reference)) > s.contractEnd;
   }
 
   /* Pago é sempre manual; o resto é pendente ou atrasado conforme o vencimento
@@ -81,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* Pagamentos do mês: registros salvos + mensalidades previstas ainda sem registro.
-     Registro de mês anterior ao início do aluno aparece na lista, mas fora das somas (counted) */
+     Registro fora do contrato aparece na lista, mas não entra nas somas (counted) */
   function getMonthPayments(month) {
     const saved      = allPayments.filter(p => p.reference === month && findStudent(p.studentId));
     const withRecord = new Set(saved.map(p => p.studentId));
@@ -93,14 +99,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         amount: Number(s.monthlyFee), dueDate: dueDateFor(s, month), status: 'pending',
         paidDate: null, method: null,
       }));
-    return [...saved, ...expected].map(p => ({ ...p, status: effectiveStatus(p), counted: counts(p) }));
+    return [...saved, ...expected].map(p => ({ ...p, status: effectiveStatus(p), counted: counts(p) && !isAfterEnd(p) }));
   }
 
-  /* Faturamento projetado: soma das mensalidades dos alunos ativos no mês */
+  /* Faturamento projetado: mensalidades devidas no mês + o que já foi pago por quem
+     não deve mais (ex.: pagou adiantado e saiu antes do vencimento) */
   function getProjectedRevenue(month) {
-    return allStudents
-      .filter(s => isBillable(s, month))
-      .reduce((sum, s) => sum + Number(s.monthlyFee), 0);
+    const due     = allStudents.filter(s => isBillable(s, month));
+    const dueIds  = new Set(due.map(s => s.id));
+    const extra   = allPayments.filter(p =>
+      p.reference === month && p.status === 'paid' && counts(p) && !dueIds.has(p.studentId));
+    return due.reduce((sum, s) => sum + Number(s.monthlyFee), 0)
+      + extra.reduce((sum, p) => sum + Number(p.amount), 0);
   }
 
   /* Base de comparação do mês anterior: mês já encerrado vale o que foi recebido
@@ -118,7 +128,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function paymentBadge(p) {
-    return p.counted ? utils.statusBadge(p.status)
+    if (p.counted) return utils.statusBadge(p.status);
+    return counts(p)
+      ? '<span class="badge badge--inactive" title="Venceria depois do término do contrato: não entra nas contas deste mês">Após o término</span>'
       : '<span class="badge badge--inactive" title="O aluno ainda não tinha começado: não entra nas contas deste mês">Antes do início</span>';
   }
 
