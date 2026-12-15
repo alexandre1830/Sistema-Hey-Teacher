@@ -1,0 +1,164 @@
+/* Tokens do portal.
+   Bloco 1: cópia literal de SIte institucional Hey Teacher/styles/tokens.css (manter igual ao site).
+   Bloco 2: acréscimos do portal. */
+:root {
+  /* ===== Bloco 1 — paleta ===== */
+  --navy: #032d6f; --navy-dark: #021f4d; --navy-deep: #011638; --navy-light: #8095b6;
+  --red: #a60404; --red-dark: #7a0303; --red-light: #d18180;
+  --white: #FFFFFF; --off-white: #F5F7FB;
+  --ink: #0B1020; --ink-soft: #2B3154; --mute: #6B7290;
+  --navy-rgb: 3, 45, 111; --red-rgb: 166, 4, 4; --red-light-rgb: 209, 129, 128; --white-rgb: 255, 255, 255;
+  /* tipografia */
+  --font-serif: 'Fraunces', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  /* layout */
+  --max: 1240px; --radius-s: 8px; --radius-m: 14px; --radius-l: 22px;
+  /* sombras */
+  --shadow-soft: 0 10px 30px -12px rgba(var(--navy-rgb), .18);
+  --shadow-strong: 0 30px 60px -20px rgba(var(--navy-rgb), .35);
+  /* timing */
+  --ease: cubic-bezier(.2, .7, .15, 1);
+
+  /* ===== Bloco 2 — portal ===== */
+  /* Títulos do portal (2026-11): Bricolage Grotesque no lugar da Fraunces do site (--font-serif fica no
+     bloco 1 só para manter a cópia literal; o portal não o usa mais). Eixo opsz automático por tamanho. */
+  --font-display: 'Bricolage Grotesque', var(--font-sans);
+  --success: #1E7A4C; --success-rgb: 30, 122, 76;      /* contraste 5,3:1 sobre branco */
+  --warning: #9A6700; --warning-rgb: 154, 103, 0;      /* contraste 4,9:1 sobre branco */
+  /* CONTRATO: --warning sobre o fundo tingido de .badge-atrasada/.alert-warning fica em ~4,1:1
+     (abaixo de 4,5:1, WCAG AA); o texto desses blocos usa este tom mais escuro (≥ 5,4:1). */
+  --warning-ink: #805500;
+  /* CONTRATO: --mute (bloco 1, do site) passa só sobre branco (4,7:1); sobre --page-bg (~4,4:1) e fundos
+     tingidos (.feedback ~4,1:1, .badge-inativo ~4,2:1) fica abaixo de 4,5:1 (WCAG AA). Estes usam este tom. */
+  --mute-ink: #575E7C;
+  /* Vermelho claro legível sobre o navy (≥ 7:1): rótulos e marcadores da barra lateral e do destaque. */
+  --red-tint: #F2BDBC;
+  /* Camada semântica do tema (docs/ARCHITECTURE-conta.md). Os componentes usam estes tokens, não o
+     navy/branco do bloco 1, para que o tema escuro (fim do arquivo) troque só aqui. As cores da marca
+     em si (--navy, gradientes, card azul, barra lateral) não mudam entre os temas. */
+  color-scheme: light;
+  --fg-brand: var(--navy);                              /* títulos, links e texto de destaque */
+  --fg-accent: var(--red);                              /* texto em vermelho (rótulos, erros, item ativo) */
+  --fill-brand: var(--navy);                            /* preenchimento sólido com texto branco */
+  --success-fill: var(--success);                       /* selo "Corrigida" (fundo com texto branco) */
+  --tint-rgb: var(--navy-rgb);                          /* linhas, realces e fundos tingidos */
+  --shadow-rgb: var(--navy-rgb);                        /* sombras */
+  --surface-rgb: var(--white-rgb);                      /* vidros (barra de topo e de abas) */
+  --line: rgba(var(--tint-rgb), .10);
+  --line-strong: rgba(var(--tint-rgb), .20);
+  --page-bg: var(--off-white);
+  --surface: var(--white);
+  --surface-2: #FAFBFE;                                 /* cabeçalho de tabela, rodapé de diálogo */
+  --surface-tint: rgba(var(--tint-rgb), .04);           /* realce suave (hover, item ativo) */
+  --focus-ring: 0 0 0 4px rgba(var(--red-rgb), .16);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --fs-xs: .75rem; --fs-s: .875rem; --fs-m: 1rem; --fs-l: 1.125rem;
+  --fs-h1: clamp(1.85rem, 3.2vw, 2.5rem);
+  --fs-h2: clamp(1.25rem, 2vw, 1.45rem);
+  --fs-h3: 1.1rem;
+  --content-max: 1120px;
+  --form-max: 560px;
+  --header-h: 68px;
+  --touch: 44px;                                        /* alvo mínimo de toque */
+
+  /* Moldura: barra lateral (≥ 1024 px), barra de topo e barra de abas (< 1024 px). */
+  --sidebar-w: 264px;
+  --topbar-h: 64px;
+  --tabbar-h: 68px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Raios e elevação */
+  --radius-card: 18px;
+  --radius-xl: 28px;
+  --shadow-1: 0 1px 2px rgba(var(--shadow-rgb), .05), 0 4px 12px -6px rgba(var(--shadow-rgb), .10);
+  --shadow-2: 0 2px 4px rgba(var(--shadow-rgb), .05), 0 16px 32px -14px rgba(var(--shadow-rgb), .22);
+  --shadow-3: var(--shadow-strong);
+
+  /* Gradientes da marca (mesmos tons do site: .method-card.bonus, .agendar-layout::before) */
+  --grad-brand: linear-gradient(150deg, var(--navy) 0%, var(--navy-dark) 55%, var(--navy-deep) 100%);
+  --grad-accent: linear-gradient(90deg, var(--red), var(--red-light) 60%, var(--navy-light));
+  --grad-cta: linear-gradient(180deg, #B90A0A 0%, var(--red) 100%);
+
+  /* Movimento: curto para microinterações, médio para entrada de blocos. */
+  --dur-1: 150ms; --dur-2: 250ms; --dur-3: 450ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* Habilidades da biblioteca (só ícones, faixas e fundos tingidos; o texto fica em --ink/--navy).
+     Contraste dos ícones ≥ 3:1 sobre o fundo tingido a 10 % (WCAG 1.4.11). */
+  --skill-reading: #2453B8;    --skill-reading-rgb: 36, 83, 184;
+  --skill-listening: #0B6E77;  --skill-listening-rgb: 11, 110, 119;
+  --skill-writing: #A3540A;    --skill-writing-rgb: 163, 84, 10;
+  --skill-speaking: #A60404;   --skill-speaking-rgb: 166, 4, 4;
+  --skill-grammar: #6339B0;    --skill-grammar-rgb: 99, 57, 176;
+  --skill-vocabulary: #1E7A4C; --skill-vocabulary-rgb: 30, 122, 76;
+}
+
+/* ===== Tema escuro =====
+   Vale quando o usuário escolhe "Escuro" (data-theme="dark", posto por js/boot.js antes da pintura) ou
+   quando escolhe "Automático" (sem atributo) e o sistema está no escuro. Os dois blocos abaixo têm os
+   MESMOS valores: mudar um, mudar o outro. Contrastes medidos sobre --surface (#131D31):
+   --ink 14,3:1, --ink-soft 10,4:1, --mute 6,9:1, --mute-ink 8,1:1, --fg-brand 10,2:1, --fg-accent 8,4:1,
+   --success 9:1, --warning-ink 10,7:1; branco sobre --fill-brand 5,8:1 e sobre --success-fill 5,3:1;
+   ícones das habilidades ≥ 7,2:1. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #E8EDF7; --ink-soft: #C3CCDD; --mute: #9AA6BE; --mute-ink: #A9B4CA;
+  --fg-brand: #B6CAF6;
+  --fg-accent: #FF9C99;
+  --fill-brand: #3D63B5;
+  --success: #5BD39B; --warning: #E8B85A; --warning-ink: #F2C97A;
+  --success-fill: #1E7A4C;
+  --tint-rgb: 160, 186, 240;
+  --shadow-rgb: 0, 0, 0;
+  --surface-rgb: 19, 29, 49;
+  --page-bg: #0B1322;
+  --surface: #131D31;
+  --surface-2: #18243C;
+  --line: rgba(var(--tint-rgb), .13);
+  --line-strong: rgba(var(--tint-rgb), .24);
+  --surface-tint: rgba(var(--tint-rgb), .06);
+  --focus-ring: 0 0 0 4px rgba(255, 156, 153, .25);
+  --shadow-soft: 0 10px 30px -12px rgba(0, 0, 0, .5);
+  --shadow-strong: 0 30px 60px -20px rgba(0, 0, 0, .7);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px -6px rgba(0, 0, 0, .35);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, .3), 0 16px 32px -14px rgba(0, 0, 0, .55);
+  --skill-reading: #8DB0F5;    --skill-reading-rgb: 141, 176, 245;
+  --skill-listening: #5CC8D0;  --skill-listening-rgb: 92, 200, 208;
+  --skill-writing: #F0A65C;    --skill-writing-rgb: 240, 166, 92;
+  --skill-speaking: #FF8E8A;   --skill-speaking-rgb: 255, 142, 138;
+  --skill-grammar: #B79BF0;    --skill-grammar-rgb: 183, 155, 240;
+  --skill-vocabulary: #5BD39B; --skill-vocabulary-rgb: 91, 211, 155;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #E8EDF7; --ink-soft: #C3CCDD; --mute: #9AA6BE; --mute-ink: #A9B4CA;
+    --fg-brand: #B6CAF6;
+    --fg-accent: #FF9C99;
+    --fill-brand: #3D63B5;
+    --success: #5BD39B; --warning: #E8B85A; --warning-ink: #F2C97A;
+    --success-fill: #1E7A4C;
+    --tint-rgb: 160, 186, 240;
+    --shadow-rgb: 0, 0, 0;
+    --surface-rgb: 19, 29, 49;
+    --page-bg: #0B1322;
+    --surface: #131D31;
+    --surface-2: #18243C;
+    --line: rgba(var(--tint-rgb), .13);
+    --line-strong: rgba(var(--tint-rgb), .24);
+    --surface-tint: rgba(var(--tint-rgb), .06);
+    --focus-ring: 0 0 0 4px rgba(255, 156, 153, .25);
+    --shadow-soft: 0 10px 30px -12px rgba(0, 0, 0, .5);
+    --shadow-strong: 0 30px 60px -20px rgba(0, 0, 0, .7);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px -6px rgba(0, 0, 0, .35);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, .3), 0 16px 32px -14px rgba(0, 0, 0, .55);
+    --skill-reading: #8DB0F5;    --skill-reading-rgb: 141, 176, 245;
+    --skill-listening: #5CC8D0;  --skill-listening-rgb: 92, 200, 208;
+    --skill-writing: #F0A65C;    --skill-writing-rgb: 240, 166, 92;
+    --skill-speaking: #FF8E8A;   --skill-speaking-rgb: 255, 142, 138;
+    --skill-grammar: #B79BF0;    --skill-grammar-rgb: 183, 155, 240;
+    --skill-vocabulary: #5BD39B; --skill-vocabulary-rgb: 91, 211, 155;
+  }
+}
