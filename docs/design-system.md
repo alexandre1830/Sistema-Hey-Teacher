@@ -2,9 +2,9 @@
 
 Regras copiadas do portal do aluno (`alexandre1830/portal-hey-teacher`, commit `4dbfb33`, 2026-12-14): `docs/design-system.md`, `site/css/tokens.css`, `site/css/base.css` e `site/css/components.css`. O portal é a fonte; se ele mudar, atualize esta cópia.
 
-**Estado:** referência. As telas deste sistema ainda usam o visual anterior (ver "Diferenças neste sistema").
+**Estado:** aplicado em 2026-12-15 em todas as telas. Este arquivo descreve o portal; o que aqui é diferente está em "Neste sistema".
 
-Arquivos em `docs/design-system/`: `tokens.css` (cópia exata, com todos os valores do tema claro e do escuro) e os dois logos sem fundo.
+Arquivos em `docs/design-system/`: `tokens.css` (cópia exata, com todos os valores do tema claro e do escuro; serve de consulta, as páginas não a carregam). Os dois logos sem fundo ficam em `images/`.
 
 ## Direção
 
@@ -107,25 +107,33 @@ Três opções: claro, escuro e automático (segue o aparelho). As cores da marc
 
 Contraste de texto ≥ 4,5:1 e de ícones ≥ 3:1; foco visível (vermelho no claro, branco sobre navy); alvos de toque ≥ 44 px (abas com 56 px); nada rola na horizontal em 360 px; o foco não fica atrás das barras fixas.
 
-## Diferenças neste sistema
+## Neste sistema
 
-O navy e o vermelho da marca já são os mesmos. O que ainda difere:
+Os tokens ficam no `:root` de `css/base.css`; `css/dark.css` só troca valores deles (e guarda os componentes da página Progresso). Para mudar uma cor, mude o token, não o componente.
 
-| Item | Hoje | Regra |
+Nomes que são outros aqui:
+
+| Portal | Aqui |
+| --- | --- |
+| `--fg-brand` | `--color-primary` (texto, ícone e borda; clareia no escuro) |
+| `--fg-accent` | `--color-secondary` |
+| `--fill-brand` | `--fill-brand` (fundo com texto branco por cima) |
+| `--ink`, `--ink-soft`, `--mute-ink` | `--text-primary`, `--text-secondary`, `--text-muted` |
+| `--line`, `--line-strong` | `--gray-200`, `--gray-300` |
+| `--radius-card` | `--radius-lg` |
+
+Cuidado: `--color-primary` nunca vai em `background` com texto branco, porque no escuro ele é azul-claro. Use `--fill-brand`. Fundo de cartão é `--surface`; `--color-white` é sempre branco.
+
+Diferenças mantidas de propósito:
+
+| Item | Aqui | Portal |
 | --- | --- | --- |
-| Fonte | Inter em tudo | Bricolage, Jakarta e JetBrains Mono |
-| Neutros | Cinzas `--gray-*` | Tons azulados `--ink`, `--mute-ink`, `--line` |
-| Texto apagado | `#9ca3af` (contraste baixo sobre branco) | `#575E7C` |
-| Sucesso e alerta | `#15803d`, `#b45309` | `#1E7A4C`, `#805500` |
-| Botão primário | Navy, cantos de 8 px | Vermelho em gradiente, pílula |
-| Altura de controles | 40 px | 44 a 46 px |
-| Raios | 8, 12, 16 px | 12, 18, 28 px e pílula |
-| Logo | PNG com fundo sólido | PNG sem fundo |
+| Menu no celular | Gaveta lateral (são 7 páginas) | Barra de abas com 5 itens |
+| Barra lateral fixa | A partir de 768 px (244 px de largura até 1199 px, depois 264 px) | A partir de 1024 px |
 | Ícones | Font Awesome | Lucide |
-| Menu no celular | Gaveta lateral | Barra de abas no rodapé |
+| Tema | Claro ou escuro, chave `ht_theme` | Também automático, chave `ht-theme` |
+| Verde de sucesso no claro | `#1B7046` (4,5:1 dentro dos registros de pagamento) | `#1E7A4C` |
+| Altura de controles | 44 px (38 px nos pequenos) | 44 a 46 px |
+| Largura do conteúdo | Até 1440 px (tabelas e calendário) | Até 1120 px |
 
-Ao aplicar:
-
-- `tokens.css` não pode ser só ligado às páginas: `--radius-xl` existe nos dois sistemas com valores diferentes (16 e 28 px). O caminho é levar os valores para `css/base.css` e `css/dark.css`.
-- A chave do tema é outra: `ht_theme` aqui, `ht-theme` no portal.
-- O administrador tem 7 páginas, e a barra de abas do portal foi pensada para 5 itens: é preciso decidir o que fica nela.
+Os gráficos de Finanças leem as cores dos tokens em `js/financas.js` e se redesenham ao trocar o tema. Os e-mails em `supabase/templates/` ainda usam o visual anterior.

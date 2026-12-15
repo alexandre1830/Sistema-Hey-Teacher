@@ -19,8 +19,8 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" /></noscript>
 
   <!-- Icons -->
   <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'" />
@@ -34,25 +34,24 @@
 </head>
 <body class="login-page">
 
-  <!-- Animated background -->
-  <div class="login-bg" aria-hidden="true">
-    <div class="login-bg__shape login-bg__shape--1"></div>
-    <div class="login-bg__shape login-bg__shape--2"></div>
-    <div class="login-bg__shape login-bg__shape--3"></div>
-  </div>
+  <main class="login-layout">
 
-  <main class="login-container">
+    <!-- Painel da marca (telas a partir de 900px): repete o logo, por isso fica oculto para leitores de tela -->
+    <div class="login-brand" aria-hidden="true">
+      <img src="images/logo-hey-teacher-negativo.png" alt="" width="560" height="319" />
+      <p>Sua escola em um só lugar.</p>
+    </div>
 
-    <!-- Logo / Brand -->
-    <header class="login-header">
-      <div class="login-logo">
-        <img src="images/logo-azul.png" alt="Hey, Teacher!" class="login-logo-img" width="1272" height="871" style="border-radius:10px;"/>
-      </div>
-      <p class="login-subtitle">Sistema de Gestão</p>
-    </header>
+    <div class="login-container">
 
-    <!-- Login Form -->
-    <section class="login-card" aria-label="Formulário de login">
+    <section class="login-card" aria-label="Acesso ao sistema">
+      <header class="login-header">
+        <img src="images/logo-hey-teacher.png" alt="Hey, Teacher!" class="login-logo-img login-logo-img--light" width="560" height="319" />
+        <img src="images/logo-hey-teacher-negativo.png" alt="Hey, Teacher!" class="login-logo-img login-logo-img--dark" width="560" height="319" />
+        <h1 class="login-title">Entrar no sistema</h1>
+        <p class="login-subtitle">Sistema de gestão Hey, Teacher!</p>
+      </header>
+
       <form class="login-form" id="loginForm" novalidate>
 
         <div class="form-group">
@@ -147,6 +146,7 @@
       <p>&copy; 2026 Hey, Teacher! — Todos os direitos reservados</p>
     </footer>
 
+    </div>
   </main>
 
   <!-- Scripts -->

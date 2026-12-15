@@ -12,7 +12,7 @@ HT.calendar = (() => {
   let _students = null;
   let _classes  = null;
 
-  const EVENT_COLOR = '#4b5563';
+  const EVENT_COLOR = 'var(--fill-brand)';   // acompanha o tema (css/base.css)
 
   function colorFor(_id) {
     return EVENT_COLOR;

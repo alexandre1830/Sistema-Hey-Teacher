@@ -1,204 +1,68 @@
 /* ==========================================================================
    DARK.CSS - Hey, Teacher! Sistema de Gestao
-   Todas as sobrescricoes de tema escuro ([data-theme="dark"])
+   Tema escuro ([data-theme="dark"]): troca os tokens de base.css.
+   Os componentes usam os tokens; aqui só fica o que não cabe neles.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   40. DARK MODE
-   -------------------------------------------------------------------------- */
 [data-theme="dark"] {
-  --gray-50:  #0f1520;
-  --gray-100: #19202f;
-  --gray-200: #232d44;
-  --gray-300: #2f3d5a;
-  --gray-400: #586a90;
-  --gray-500: #7d93b8;
-  --gray-600: #9db3d3;
-  --gray-700: #c0d0e8;
-  --gray-800: #dbe6f5;
-  --gray-900: #edf3fc;
+  color-scheme: dark;
 
-  --text-primary:   #edf3fc;
-  --text-secondary: #9db3d3;
-  --text-muted:     #586a90;
+  --color-primary:         #B6CAF6;
+  --color-primary-lighter: #4A5F8A;
+  --color-primary-surface: rgba(var(--tint-rgb), .12);
+  --color-secondary:       #FF9C99;
+  --fill-brand:            #3D63B5;
+  --fill-brand-hover:      #34559C;
 
-  --color-primary-surface:   rgba(3,45,111,.28);
-  --color-primary-lighter:   #2d4e8c;
-  --color-secondary-surface: rgba(166,4,4,.22);
-  --color-success-surface:   rgba(21,128,61,.2);
-  --color-warning-surface:   rgba(180,83,9,.2);
-  --color-danger-surface:    rgba(220,38,38,.2);
-  --color-info-surface:      rgba(3,105,161,.2);
+  --tint-rgb:    160, 186, 240;
+  --shadow-rgb:  0, 0, 0;
+  --surface-rgb: 19, 29, 49;
 
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
-  --shadow-md: 0 4px 6px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.3);
-  --shadow-lg: 0 10px 15px rgba(0,0,0,.45), 0 4px 6px rgba(0,0,0,.3);
-  --shadow-xl: 0 20px 25px rgba(0,0,0,.5),  0 8px 10px rgba(0,0,0,.35);
+  --color-success:         #5BD39B;
+  --color-success-surface: rgba(91, 211, 155, .13);
+  --color-warning:         #F2C97A;
+  --color-warning-surface: rgba(232, 184, 90, .14);
+  --color-danger:          #FF9C99;
+  --color-danger-surface:  rgba(255, 156, 153, .13);
+  --color-info:            #8DB0F5;
+  --color-info-surface:    rgba(141, 176, 245, .13);
+
+  --page-bg:   #0B1322;
+  --surface:   #131D31;
+  --surface-2: #18243C;
+
+  --gray-50:  #18243C;
+  --gray-100: #1E2B45;
+  --gray-200: #273653;
+  --gray-300: #3A4B6E;
+  --gray-400: #9AA6BE;
+  --gray-500: #A9B4CA;
+  --gray-600: #B6C0D4;
+  --gray-700: #C3CCDD;
+  --gray-800: #D8DFEC;
+  --gray-900: #E8EDF7;
+
+  --text-secondary: #B6C0D4;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px -6px rgba(0, 0, 0, .35);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, .3), 0 16px 32px -14px rgba(0, 0, 0, .55);
+  --shadow-3: 0 30px 60px -20px rgba(0, 0, 0, .7);
+  --focus-ring: 0 0 0 4px rgba(255, 156, 153, .25);
+
+  --glow-red:  rgba(166, 4, 4, .16);
+  --glow-blue: rgba(61, 99, 181, .18);
 }
 
-/* Superfícies principais */
-[data-theme="dark"] .topbar,
-[data-theme="dark"] .stat-card,
-[data-theme="dark"] .table-card,
-[data-theme="dark"] .chart-card,
-[data-theme="dark"] .student-card,
-[data-theme="dark"] .class-card,
-[data-theme="dark"] .payment-card,
-[data-theme="dark"] .upcoming-item,
-[data-theme="dark"] .modal,
-[data-theme="dark"] .toast,
-[data-theme="dark"] .calendar-card,
-[data-theme="dark"] .settings-panel {
-  background: var(--gray-100);
-  border-color: var(--gray-200);
-}
+[data-theme="dark"] select option { background: var(--surface); color: var(--text-primary); }
+[data-theme="dark"] .btn--danger  { border-color: rgba(255, 156, 153, .4); }
+[data-theme="dark"] .modal-overlay { background: rgba(0, 0, 0, .65); }
 
-[data-theme="dark"] .topbar { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .stat-card-icon  { color: var(--color-primary-light); }
-[data-theme="dark"] .stat-card-arrow { color: var(--gray-300); }
-[data-theme="dark"] .stat-card:hover { border-color: var(--gray-300); }
+/* Contorno leve para os cartões navy se destacarem do fundo escuro */
+[data-theme="dark"] .stat-card--finance-main { border-color: rgba(var(--tint-rgb), .14); }
 
-/* Divisores internos */
-[data-theme="dark"] .modal-header,
-[data-theme="dark"] .modal-footer,
-[data-theme="dark"] .table-card-header,
-[data-theme="dark"] .payment-card-header,
-[data-theme="dark"] .chart-card-header,
-[data-theme="dark"] .settings-panel-header,
-[data-theme="dark"] .settings-item { border-color: var(--gray-200); }
-
-/* Inputs, selects, textareas */
-[data-theme="dark"] .form-input,
-[data-theme="dark"] .form-select,
-[data-theme="dark"] .form-textarea,
-[data-theme="dark"] .search-input {
-  background: var(--gray-100);
-  border-color: var(--gray-200);
-  color: var(--text-primary);
-}
-[data-theme="dark"] .form-input::placeholder,
-[data-theme="dark"] .form-textarea::placeholder,
-[data-theme="dark"] .search-input::placeholder { color: var(--text-muted); }
-[data-theme="dark"] select option { background: var(--gray-100); color: var(--text-primary); }
-
-/* Tabela */
-[data-theme="dark"] .data-table thead tr { background: var(--gray-50); }
-[data-theme="dark"] .data-table td,
-[data-theme="dark"] .data-table th { border-color: var(--gray-200); }
-[data-theme="dark"] .data-table tbody tr:hover { background: rgba(255,255,255,.03); }
-
-/* Controles de view / paginação */
-[data-theme="dark"] .table-view-toggle { border-color: var(--gray-200); }
-[data-theme="dark"] .view-toggle-btn,
-[data-theme="dark"] .pagination-btn,
-[data-theme="dark"] .page-btn {
-  background: var(--gray-100);
-  border-color: var(--gray-200);
-  color: var(--gray-500);
-}
-[data-theme="dark"] .view-toggle-btn--active,
-[data-theme="dark"] .page-btn--active { background: var(--color-primary); color: var(--color-white); }
-
-/* Period selector */
-[data-theme="dark"] .period-selector { background: var(--gray-100); border-color: var(--gray-200); }
-
-/* Modal overlay */
-[data-theme="dark"] .modal-overlay { background: rgba(0,0,0,.7); }
-
-/* Tabs (perfil) */
-[data-theme="dark"] .profile-tab-bar { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .tab-btn { color: var(--text-secondary); border-color: transparent; }
-[data-theme="dark"] .tab-btn--active { color: var(--color-primary); border-color: var(--color-primary); }
-
-/* Info items (detalhe de aluno/turma) */
-[data-theme="dark"] .info-item { background: var(--gray-50); border-color: var(--gray-200); }
-
-/* Payment record (linha dentro do card) */
-[data-theme="dark"] .payment-record { background: var(--gray-50); }
-
-/* Method buttons */
-[data-theme="dark"] .method-btn { border-color: var(--gray-300); color: var(--gray-600); }
-
-/* Attendance selector */
-[data-theme="dark"] .att-students-selector { border-color: var(--gray-200); }
-[data-theme="dark"] .att-student-row { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .att-student-row:hover { background: var(--gray-50); }
-
-/* Individual-mode search */
-[data-theme="dark"] .att-student-search-wrap { background: var(--gray-100); border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .att-search-option-label { color: var(--gray-400); }
-[data-theme="dark"] .att-combo-toggle:hover { background: var(--gray-200); }
-[data-theme="dark"] .att-student-dropdown { background: var(--gray-50); border-color: var(--gray-200); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
-[data-theme="dark"] .att-dropdown-item { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .att-dropdown-item:hover { background: var(--gray-100); }
-[data-theme="dark"] .att-individual-empty { color: var(--gray-300); }
-
-/* Itens de alunos na turma */
-[data-theme="dark"] .class-student-item { background: var(--gray-50); }
-
-/* Empty states em grids */
-[data-theme="dark"] .cards-grid > .empty-state,
-[data-theme="dark"] .cards-grid--classes > .empty-state,
-[data-theme="dark"] .payment-cards-grid > .empty-state,
-[data-theme="dark"] .upcoming-list > .empty-state {
-  background: var(--gray-100);
-  border-color: var(--gray-200);
-}
-
-/* Profile modal gradient header */
-[data-theme="dark"] .profile-modal-header {
-  background: linear-gradient(135deg, #021e4a 0%, #032d6f 100%);
-}
-
-/* Toasts */
-[data-theme="dark"] .toast--success { background: #052e16; border-color: #166534; }
-[data-theme="dark"] .toast--error   { background: #2d0505; border-color: #7a0303; }
-[data-theme="dark"] .toast--warning { background: #291700; border-color: #713f12; }
-[data-theme="dark"] .toast--info    { background: #021526; border-color: #075985; }
-
-/* Sidebar footer separator */
-[data-theme="dark"] .sidebar-footer { border-top-color: rgba(255,255,255,.08); }
-
-/* Att status buttons */
-[data-theme="dark"] .att-status-btn { border-color: var(--gray-300); color: var(--gray-600); }
-
-/*Calendar view controles */
-[data-theme="dark"] .calendar-view-controls { background: var(--gray-100); border-color: var(--gray-200);color: var(--gray-500); }
-
-/*Calendar Table Header */
-[data-theme="dark"] .calendar-section thead { background: var(--color-primary); }
-
-/*Login card*/
-[data-theme="dark"] .login-card { background: var(--gray-100); border-color: var(--gray-200); }
-[data-theme="dark"] .login-form .form-input { background: var(--gray-100); border-color: var(--gray-200); color: var(--text-primary); }
-[data-theme="dark"] .login-form .form-input:not(:placeholder-shown) { color: var(--text-primary); }
-[data-theme="dark"] .login-form .form-input::placeholder { color: var(--text-muted); }
-
-/* Upcoming Time */
-[data-theme="dark"] .upcoming-time { color: var(--text-secondary); }
-
-/* Student detail info items */
-[data-theme="dark"] .info-grid { margin-top: 12px; }
-[data-theme="dark"] .info-item { background: var(--gray-100); }
-[data-theme="dark"] .info-item .schedule-chip {color: var(--color-white); }
-
-/* Upcoming badges — dark mode */
-[data-theme="dark"] .upcoming-badge {
-  background: var(--gray-200);
-  color: var(--gray-500);
-}
-
-/* Level badges — dark mode */
-[data-theme="dark"] .level-badge,
-[data-theme="dark"] .level-badge--beginner,
-[data-theme="dark"] .level-badge--elementary,
-[data-theme="dark"] .level-badge--intermediate,
-[data-theme="dark"] .level-badge--upper-intermediate,
-[data-theme="dark"] .level-badge--advanced,
-[data-theme="dark"] .level-badge--proficient {
-  background: var(--gray-200);
-  color: var(--gray-500);
-}
+/* Logo negativo no cartão de login */
+[data-theme="dark"] .login-logo-img--light { display: none; }
+[data-theme="dark"] .login-logo-img--dark  { display: block; }
 
 /* ==========================================================================
    PROGRESSO — Componentes de progresso dos alunos e currículo
@@ -210,19 +74,19 @@
   gap: 4px;
   background: var(--gray-100);
   padding: 4px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
 }
 
 .prog-view-tab {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 8px 14px;
   border: none;
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   font-size: .8125rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 150ms ease;
@@ -232,33 +96,28 @@
 .prog-view-tab:hover { background: var(--gray-200); color: var(--text-primary); }
 
 .prog-view-tab--active {
-  background: var(--color-white);
+  background: var(--surface);
   color: var(--color-primary);
-  font-weight: 600;
-  box-shadow: var(--shadow-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
 }
 
 /* ---------- Student progress card ---------- */
 .prog-card {
   min-width: 0;
-  background: var(--color-white);
-  border: 1.5px solid var(--gray-200);
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-lg);
-  padding: 16px;
+  padding: 20px;
   cursor: pointer;
-  transition: border-color 150ms, box-shadow 150ms, transform 150ms;
-  outline: none;
+  transition: border-color 250ms, box-shadow 250ms, transform 250ms;
+  box-shadow: var(--shadow-1);
 }
 
 .prog-card:hover {
-  border-color: var(--color-primary-lighter);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.prog-card:focus-visible {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-surface);
+  border-color: var(--gray-300);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-3px);
 }
 
 .prog-card-header {
@@ -275,18 +134,19 @@
   background: var(--color-primary-surface);
   color: var(--color-primary);
   font-weight: 700;
-  font-size: .875rem;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  font-family: var(--font-display);
 }
 
 .prog-card-info { flex: 1; min-width: 0; }
 
 .prog-card-name {
   font-size: .9375rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -326,7 +186,7 @@
 
 .prog-bar-fill {
   height: 100%;
-  background: var(--color-success-light);
+  background: var(--color-success);
   border-radius: var(--radius-full);
   transition: width 400ms ease;
 }
@@ -344,12 +204,13 @@
 }
 
 .prog-card-topics-label {
-  font-size: .6875rem;
-  font-weight: 600;
+  font-size: .7rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: .1em;
   color: var(--text-muted);
   margin-bottom: 6px;
+  font-family: var(--font-mono);
 }
 
 .prog-card-topic {
@@ -372,9 +233,10 @@
 }
 
 .prog-card-topic-date {
-  font-size: .75rem;
+  font-size: .7rem;
   color: var(--text-muted);
   flex-shrink: 0;
+  font-family: var(--font-mono);
 }
 
 .prog-card-empty-topics {
@@ -406,19 +268,16 @@
 .prog-badge--realizado {
   background: var(--color-success-surface);
   color: var(--color-success);
-  border-color: #bbf7d0;
 }
 
 .prog-badge--dispensado {
   background: var(--color-info-surface);
   color: var(--color-info);
-  border-color: #bae6fd;
 }
 
 .prog-badge--nao_realizado {
   background: var(--color-danger-surface);
   color: var(--color-danger);
-  border-color: #fecaca;
 }
 
 .prog-badge--nao_registrado {
@@ -472,7 +331,7 @@
   gap: 5px;
   padding: 12px 16px;
   background: var(--gray-50);
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   margin-bottom: 4px;
 }
@@ -510,9 +369,9 @@
   display: none;
   flex-shrink: 0;
   width: 30px;
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  background: var(--color-white);
+  background: var(--surface);
   color: var(--gray-500);
   font-size: .75rem;
   cursor: pointer;
@@ -544,7 +403,7 @@
   gap: 1px;
   padding: 8px 14px;
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   background: var(--gray-50);
   color: var(--text-secondary);
   cursor: pointer;
@@ -561,8 +420,8 @@
 }
 
 .pmtab--active {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--fill-brand);
+  background: var(--fill-brand);
   color: var(--color-white);
 }
 
@@ -570,6 +429,7 @@
   font-size: .9375rem;
   font-weight: 700;
   line-height: 1.2;
+  font-family: var(--font-display);
 }
 
 .pmtab-sub {
@@ -601,7 +461,7 @@
   gap: 10px;
   padding: 9px 14px;
   background: var(--gray-50);
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
 }
 
@@ -619,7 +479,7 @@
 
 /* ---- Items container ---- */
 .prog-modal-items {
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   overflow: hidden;
   flex: 1;               /* grows to fill available space between cat-bar and pagination */
@@ -655,7 +515,7 @@
 
 /* ---- Collapsible category (currículo view only) ---- */
 .prog-category-section {
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   overflow: hidden;
   margin-bottom: 8px;
@@ -718,7 +578,7 @@
 
 .prog-cat-minibar-fill {
   height: 100%;
-  background: var(--color-success-light);
+  background: var(--color-success);
   border-radius: var(--radius-full);
   transition: width 300ms ease;
 }
@@ -807,8 +667,8 @@
 /* ---------- Curriculum view ---------- */
 
 .curriculum-category {
-  background: var(--color-white);
-  border: 1.5px solid var(--gray-200);
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   overflow: hidden;
   margin: 16px 0;
@@ -853,10 +713,11 @@
 .curriculum-reorder-btn:disabled { opacity: .3; cursor: default; }
 
 .curriculum-cat-name {
-  font-size: .9rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-primary);
   flex: 1;
+  font-family: var(--font-display);
 }
 
 .curriculum-count {
@@ -876,12 +737,14 @@
 
 .curriculum-items { padding: 4px 0; }
 
+.prog-cards-grid { margin-top: 16px; }
+
 .curriculum-item {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 7px 14px;
-  border-top: 1px solid var(--gray-300);
+  border-top: 1px solid var(--gray-200);
 }
 
 .curriculum-item:last-child { border-bottom: none; }
@@ -914,7 +777,7 @@
 
 /* ---------- Attendance — curriculum picker com guias ---------- */
 .att-curriculum-picker {
-  border: 1.5px solid var(--gray-200);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   overflow: hidden;
   margin-top: 6px;
@@ -957,11 +820,11 @@
 .att-curr-tab--active {
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
-  background: var(--color-white);
+  background: var(--surface);
 }
 
 /* Painéis de itens */
-.att-curr-panels { background: var(--color-white); }
+.att-curr-panels { background: var(--surface); }
 
 .att-curr-panel { display: none; }
 .att-curr-panel--active { display: block; }
@@ -1027,62 +890,3 @@ td.text-small.textmuted{
 }
 
 .prog-tab-link:hover { text-decoration: underline; }
-
-/* ==========================================================================
-   DARK MODE — Progresso
-   ========================================================================== */
-
-[data-theme="dark"] .prog-view-tabs { background: var(--gray-200); }
-[data-theme="dark"] .prog-view-tab--active { background: var(--gray-800); }
-
-[data-theme="dark"] .prog-card { background: var(--gray-800); border-color: var(--gray-200); }
-[data-theme="dark"] .prog-card-avatar { background: rgba(3,45,111,.3); }
-[data-theme="dark"] .prog-card-body { border-top-color: var(--gray-200); }
-[data-theme="dark"] .prog-card-topic + .prog-card-topic { border-top-color: var(--gray-200); }
-[data-theme="dark"] .prog-bar-wrap { background: var(--gray-200); }
-
-[data-theme="dark"] .prog-badge--nao_registrado {
-  background: var(--gray-200);
-  color: var(--gray-500);
-  border-color: var(--gray-300);
-}
-
-[data-theme="dark"] .prog-status-btn--nao_registrado {
-  background: var(--gray-200);
-  color: var(--gray-500);
-}
-
-[data-theme="dark"] .prog-modal-summary   { background: var(--gray-100); border-color: var(--gray-200); }
-[data-theme="dark"] .prog-tabs-nav        { background: var(--gray-100); border-color: var(--gray-200); color: var(--gray-400); }
-[data-theme="dark"] .prog-tabs-nav:hover:not(:disabled) { background: rgba(3,45,111,.3); border-color: var(--color-primary-lighter); color: var(--color-primary-lighter); }
-[data-theme="dark"] .pmtab                { background: var(--gray-100); border-color: var(--gray-200); color: var(--text-secondary); }
-[data-theme="dark"] .pmtab:hover          { background: rgba(3,45,111,.25); border-color: var(--color-primary-lighter); }
-[data-theme="dark"] .pmtab--active        { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); }
-[data-theme="dark"] .prog-modal-cat-bar   { background: var(--gray-100); border-color: var(--gray-200); }
-[data-theme="dark"] .prog-modal-items     { border-color: var(--gray-200); }
-[data-theme="dark"] .prog-category-section { border-color: var(--gray-200); }
-[data-theme="dark"] .prog-category-header  { background: var(--gray-100); }
-[data-theme="dark"] .prog-category-header:hover { background: var(--gray-200); }
-[data-theme="dark"] .prog-category-section[open] > .prog-category-header { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .prog-category-count   { background: var(--gray-300); }
-[data-theme="dark"] .prog-cat-minibar      { background: var(--gray-300); }
-[data-theme="dark"] .prog-item-row         { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .prog-card { background: var(--gray-100); border-color: var(--gray-200); }
-[data-theme="dark"] .prog-cards-grid { margin-top: 16px; }
-
-[data-theme="dark"] .curriculum-category    { background: var(--gray-100); border-color: var(--gray-200); }
-[data-theme="dark"] .curriculum-cat-header  { background: var(--gray-100); border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .curriculum-count       { background: var(--gray-300); }
-[data-theme="dark"] .curriculum-item        { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .curriculum-empty       { color: var(--text-muted); }
-[data-theme="dark"] .curriculum-items { background: var(--gray-200); border-color: var(--gray-300); }
-
-[data-theme="dark"] .att-curriculum-picker     { border-color: var(--gray-200); }
-[data-theme="dark"] .att-curr-tabs            { background: var(--gray-100); border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .att-curr-tab             { color: var(--gray-400); }
-[data-theme="dark"] .att-curr-tab:hover       { color: var(--color-primary); background: var(--gray-50); }
-[data-theme="dark"] .att-curr-tab--active     { color: var(--color-primary); background: var(--gray-200); }
-[data-theme="dark"] .att-curr-panels          { background: var(--gray-50); }
-[data-theme="dark"] .att-curriculum-cat-label { background: var(--gray-100); border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .att-curriculum-item      { border-bottom-color: var(--gray-200); }
-[data-theme="dark"] .att-curriculum-item:hover { background: var(--gray-100); }

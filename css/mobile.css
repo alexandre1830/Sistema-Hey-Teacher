@@ -10,7 +10,7 @@
 
   .sidebar {
     transform: translateX(-100%);
-    box-shadow: var(--shadow-2xl);
+    box-shadow: var(--shadow-3);
   }
 
   .sidebar.is-open {
@@ -71,7 +71,7 @@
   .topbar-actions .btn {
     padding: 8px;
     aspect-ratio: 1;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-full);
   }
 
   .topbar-actions .btn i {
@@ -99,10 +99,6 @@
 
   .login-card {
     padding: 24px 20px;
-  }
-
-  .login-title {
-    font-size: 1.5rem;
   }
 
   .login-options {
@@ -222,7 +218,8 @@
   }
 
   .filter-group .form-select {
-    flex: 1;
+    flex: 1 1 140px;
+    width: auto;
     min-width: 0;
   }
 
@@ -456,11 +453,6 @@
     font-size: 1.25rem;
   }
 
-  .stat-link {
-    width: 28px;
-    height: 28px;
-  }
-
 }
 
 /* --------------------------------------------------------------------------
@@ -528,7 +520,7 @@
 
   /* Setas do seletor de mês compactas (eram 42px cada) para a barra caber no celular */
   .topbar-actions .period-selector      { gap: 4px; padding: 3px 4px; }
-  .topbar-actions .period-selector .btn { width: 32px; height: 32px; padding: 0; }
+  .topbar-actions .period-selector .btn { width: 40px; height: 40px; min-height: 40px; padding: 0; }
 
 }
 
@@ -597,7 +589,7 @@
   }
 
   .modal-title {
-    font-size: .9375rem;
+    font-size: 1.15rem;
   }
 
   .modal-title-group {
@@ -789,13 +781,9 @@
   }
 
   .action-btn {
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
-  }
-
-  .nav-link {
-    padding: 13px 14px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
   }
 
   /* Inputs maiores para facilitar o toque */
@@ -816,10 +804,6 @@
    32. LOGO no sidebar — mobile
    -------------------------------------------------------------------------- */
 @media (max-width: 767px) {
-
-  .sidebar-logo-img {
-    height: 38px;
-  }
 
   .sidebar-logo {
     flex: 1;
@@ -862,7 +846,7 @@
     left: 0;
     bottom: 0;
     width: 32px;
-    background: linear-gradient(to right, rgba(255,255,255,.9), transparent);
+    background: linear-gradient(to right, var(--surface), transparent);
     pointer-events: none;
     z-index: 1;
     opacity: 0;
@@ -949,25 +933,6 @@
 
 }
 
-/* --------------------------------------------------------------------------
-   38. LOGIN — logo centralizada no mobile
-   -------------------------------------------------------------------------- */
-@media (max-width: 480px) {
-
-  .login-logo-img {
-    height: 64px;
-  }
-
-  .login-title {
-    font-size: 1.375rem;
-  }
-
-  .login-logo {
-    margin-bottom: 14px;
-  }
-
-}
-
 /* Export Atterndance button */
 @media (max-width: 767px) {
   #exportAttBtn{
@@ -976,4 +941,12 @@
     padding: 10px;
     font-size: .9rem;
   }
+}
+
+/* Abas Alunos/Currículo: compactas para caber ao lado do título */
+@media (max-width: 479px) {
+
+  .prog-view-tab { padding: 10px; }
+  .prog-view-tab i { display: none; }
+
 }

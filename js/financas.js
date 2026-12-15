@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       trendEl.textContent = `${Math.abs(pct)}%`;
       if (trendIcon) {
         trendIcon.className = pct >= 0 ? 'fa-solid fa-arrow-trend-up' : 'fa-solid fa-arrow-trend-down';
-        trendIcon.style.color = pct >= 0 ? 'var(--color-success)' : 'var(--color-danger)';
+        trendIcon.style.color = pct >= 0 ? '#5BD39B' : 'var(--red-tint)';   // sobre o cartão navy
       }
     } else if (trendEl) {
       trendEl.textContent = '—';
@@ -151,7 +151,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* ====== Gráficos ====== */
+  /* O canvas não lê variáveis CSS: busca o valor atual do token a cada desenho */
+  function token(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function applyChartTheme() {
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color       = token('--text-secondary');
+    if (revenueChart) {
+      const { x, y } = revenueChart.options.scales;
+      x.ticks.color = y.ticks.color = token('--text-secondary');
+      y.grid.color  = token('--gray-200');
+    }
+  }
+
+  /* Troca de tema com a página aberta */
+  new MutationObserver(() => {
+    if (typeof Chart === 'undefined') return;
+    applyChartTheme();
+    updateCharts();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   function initCharts() {
+    if (typeof Chart !== 'undefined') applyChartTheme();
     initRevenueChart();
     initStatusChart();
   }
@@ -183,7 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               callback: v => `R$ ${v.toLocaleString('pt-BR')}`,
               font: { size: 11 },
             },
-            grid: { color: 'rgba(0,0,0,.05)' },
+            grid: { color: token('--gray-200') },
           },
           x: { ticks: { font: { size: 11 } }, grid: { display: false } },
         },
@@ -207,10 +230,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         data,
         backgroundColor: months.map((_, i) => {
           const thisMonth = i === new Date().getMonth() && year === new Date().getFullYear();
-          return thisMonth ? 'rgba(3,45,111,.85)' : 'rgba(3,45,111,.4)';
+          return thisMonth ? token('--fill-brand') : `rgba(${token('--tint-rgb')}, .35)`;
         }),
-        borderColor: 'rgba(3,45,111,1)',
-        borderWidth: 1.5,
         borderRadius: 6,
         borderSkipped: false,
       }],
@@ -252,7 +273,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       labels: ['Pago','Pendente','Em atraso'],
       datasets: [{
         data: [paid, pending, overdue],
-        backgroundColor: ['#15803d','#b45309','#dc2626'],
+        backgroundColor: ['--color-success', '--color-warning', '--color-danger'].map(token),
         borderWidth: 0,
         hoverOffset: 6,
       }],
@@ -264,9 +285,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!legendEl) return;
     const payments = getMonthPayments(currentMonth);
     const items = [
-      { label: 'Pago',       color: '#15803d', value: sumAmount(payments.filter(p => p.status === 'paid')) },
-      { label: 'Pendente',   color: '#b45309', value: sumAmount(payments.filter(p => p.status === 'pending')) },
-      { label: 'Em atraso',  color: '#dc2626', value: sumAmount(payments.filter(p => p.status === 'overdue')) },
+      { label: 'Pago',       color: 'var(--color-success)', value: sumAmount(payments.filter(p => p.status === 'paid')) },
+      { label: 'Pendente',   color: 'var(--color-warning)', value: sumAmount(payments.filter(p => p.status === 'pending')) },
+      { label: 'Em atraso',  color: 'var(--color-danger)', value: sumAmount(payments.filter(p => p.status === 'overdue')) },
     ];
     legendEl.innerHTML = items.map(item => `
       <div class="legend-item">

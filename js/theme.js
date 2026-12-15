@@ -71,10 +71,10 @@ HT.theme = (() => {
           </div>
         </div>
 
-        <div class="settings-section" style="border-top: 1px solid rgba(255,255,255,.1); padding-top: 16px; margin-top: 16px;">
+        <div class="settings-section">
           <p class="settings-section-label">Sessão</p>
 
-          <button id="settingsLogoutBtn" class="settings-logout-btn" style="width: 100%; padding: 10px 14px; background: rgba(220, 38, 38, .15); color: #dc2626; border: 1px solid rgba(220, 38, 38, .3); border-radius: 6px; font-size: .875rem; font-weight: 600; cursor: pointer; transition: all 150ms ease; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;">
+          <button id="settingsLogoutBtn" class="btn btn--danger btn--full">
             <i class="fa-solid fa-right-from-bracket"></i>
             Sair do sistema
           </button>
