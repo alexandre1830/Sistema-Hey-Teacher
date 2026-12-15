@@ -71,10 +71,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const isCanva = link => /(^|\.)canva\.(com|link)$/.test(new URL(link).hostname);
 
-  function adminActions() {
+  function menuButton(name) {
     return !isAdmin ? '' : `
-      <button class="action-btn action-btn--edit" data-action="edit" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
-      <button class="action-btn action-btn--delete" data-action="delete" title="Excluir" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>`;
+      <button class="action-btn mat-menu-btn" data-action="menu" aria-expanded="false" aria-label="Opções de ${esc(name)}"><i class="fa-solid fa-ellipsis-vertical"></i></button>`;
   }
 
   function folderCard(f) {
@@ -90,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <span class="mat-folder-name" title="${esc(f.name)}">${esc(f.name)}</span>
             <span class="mat-folder-count">${count}</span>
           </span>
-        </a>${adminActions()}
+        </a>${menuButton(f.name)}
       </div>`;
   }
 
@@ -108,7 +107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <div class="student-card-footer">
           <span class="text-muted text-small">${utils.formatDate(utils.toLocalDate(m.createdAt))}</span>
-          <div class="mat-card-actions">${adminActions()}</div>
+          ${menuButton(m.title)}
         </div>
       </div>`;
   }
@@ -426,22 +425,63 @@ document.addEventListener('DOMContentLoaded', async () => {
       await load();
     }));
 
+  /* ====== Menu de três pontos ====== */
+  /* Um só menu para todos os cards, na camada superior (popover): não é cortado
+     pelo card e já fecha com Esc ou clique fora */
+  const menu   = $('itemMenu');
+  const isOpen = () => menu.matches(':popover-open');
+  let menuBtn     = null;    // botão que abriu o menu
+  let menuActions = null;    // { edit, delete } do item
+  let closing     = false;   // clique no mesmo botão com o menu aberto: só fecha
+
+  document.addEventListener('pointerdown', (e) => {
+    closing = isOpen() && !!menuBtn?.contains(e.target);
+  });
+
+  function toggleMenu(btn, actions) {
+    if (closing) { closing = false; return; }
+    menuBtn     = btn;
+    menuActions = actions;
+    menu.showPopover();
+    btn.setAttribute('aria-expanded', 'true');
+    /* Alinhado à direita do botão; sobe se não couber embaixo */
+    const b = btn.getBoundingClientRect();
+    const below = b.bottom + 4;
+    menu.style.left = `${Math.max(8, b.right - menu.offsetWidth)}px`;
+    menu.style.top  = `${below + menu.offsetHeight > innerHeight - 8 ? b.top - 4 - menu.offsetHeight : below}px`;
+    menu.querySelector('button').focus({ preventScroll: true });
+  }
+
+  menu.addEventListener('beforetoggle', (e) => {
+    if (e.newState === 'closed') menuBtn?.setAttribute('aria-expanded', 'false');
+  });
+
+  menu.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+    menu.hidePopover();
+    menuActions[action]();
+  });
+
+  /* O menu não acompanha a página */
+  ['scroll', 'resize'].forEach(type =>
+    window.addEventListener(type, () => { if (isOpen()) menu.hidePopover(); }, { capture: true, passive: true }));
+
   /* ====== Eventos ====== */
   $('foldersGrid').addEventListener('click', (e) => {
-    const action = e.target.closest('[data-action]')?.dataset.action;
-    const folder = findFolder(e.target.closest('.mat-folder')?.dataset.id);
-    if (action === 'edit')   openFolderForm(folder);
-    if (action === 'delete') confirmDeleteFolder(folder);
+    const btn = e.target.closest('[data-action="menu"]');
+    if (!btn) return;
+    const folder = findFolder(btn.closest('.mat-folder').dataset.id);
+    toggleMenu(btn, { edit: () => openFolderForm(folder), delete: () => confirmDeleteFolder(folder) });
   });
 
   $('materialsGrid').addEventListener('click', (e) => {
-    const action = e.target.closest('[data-action]')?.dataset.action;
-    if (action === 'retry') { load(); return; }
+    const btn = e.target.closest('[data-action]');
+    if (btn?.dataset.action === 'retry') { load(); return; }
     const m = materials.find(x => x.id === e.target.closest('.mat-card')?.dataset.id);
     if (!m) return;
-    if (action === 'edit')        openMaterialForm(m);
-    else if (action === 'delete') confirmDeleteMaterial(m);
-    else                          openPreview(m);
+    if (btn) toggleMenu(btn, { edit: () => openMaterialForm(m), delete: () => confirmDeleteMaterial(m) });
+    else     openPreview(m);
   });
 
   $('materialsGrid').addEventListener('keydown', (e) => {

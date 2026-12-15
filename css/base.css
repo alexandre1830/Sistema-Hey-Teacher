@@ -3130,7 +3130,39 @@ a.stat-card:hover {
 .mat-card-title { font-weight: 700; font-size: .9375rem; line-height: 1.35; }
 .mat-card-desc  { font-size: .875rem; color: var(--text-secondary); -webkit-line-clamp: 3; }
 .mat-card .student-card-footer { margin-top: auto; }
-.mat-card-actions { display: flex; gap: 2px; }
+
+.mat-menu-btn { font-size: 1rem; flex-shrink: 0; }
+.mat-menu-btn:hover,
+.mat-menu-btn[aria-expanded="true"] { background: var(--color-primary-surface); color: var(--color-primary); }
+.mat-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 152px;
+  padding: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+.mat-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+  font-weight: 600;
+  color: inherit;
+}
+.mat-menu button:hover { background: var(--gray-100); }
+.mat-menu i { width: 16px; text-align: center; color: var(--gray-400); }
+.mat-menu .mat-menu-danger,
+.mat-menu .mat-menu-danger i { color: var(--color-danger); }
+.mat-menu .mat-menu-danger:hover { background: var(--color-danger-surface); }
 
 /* Visualização: a altura da janela fica para o PDF ou a apresentação */
 .modal.modal--preview { max-width: 1080px; height: 92vh; max-height: 92vh; }
