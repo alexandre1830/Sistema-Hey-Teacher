@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Materiais das aulas em pastas: PDFs e apresentações, com pré-visualização." />
+  <meta name="theme-color" content="#032d6f" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="../images/favicon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png" />
+  <title>Hey, Teacher! — Materiais</title>
+  <script>try{var _t=localStorage.getItem('ht_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /></noscript>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/dark.css" />
+  <link rel="stylesheet" href="../css/desktop.css" />
+  <link rel="stylesheet" href="../css/mobile.css" />
+</head>
+<body class="app-page">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menu principal">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <img src="../images/logo-hey-teacher-negativo.png" alt="Hey, Teacher!" class="sidebar-logo-img" width="560" height="319" />
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Fechar menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <ul class="nav-list" role="list">
+        <li class="nav-item"><a href="../dashboard/" class="nav-link"><i class="fa-solid fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></li>
+        <li class="nav-item"><a href="../alunos/" class="nav-link"><i class="fa-solid fa-user-graduate nav-icon"></i><span class="nav-label">Alunos</span></a></li>
+        <li class="nav-item" data-admin-only><a href="../turmas/" class="nav-link"><i class="fa-solid fa-users nav-icon"></i><span class="nav-label">Turmas</span></a></li>
+        <li class="nav-item"><a href="../frequencia/" class="nav-link"><i class="fa-solid fa-calendar-check nav-icon"></i><span class="nav-label">Frequência</span></a></li>
+        <li class="nav-item"><a href="../progresso/" class="nav-link"><i class="fa-solid fa-chart-line nav-icon"></i><span class="nav-label">Progresso</span></a></li>
+        <li class="nav-item nav-item--active"><a href="../materiais/" class="nav-link"><i class="fa-solid fa-folder-open nav-icon"></i><span class="nav-label">Materiais</span></a></li>
+        <li class="nav-item" data-admin-only><a href="../financas/" class="nav-link"><i class="fa-solid fa-dollar-sign nav-icon"></i><span class="nav-label">Finanças</span></a></li>
+        <li class="nav-item" data-admin-only><a href="../professores/" class="nav-link"><i class="fa-solid fa-chalkboard-user nav-icon"></i><span class="nav-label">Professores</span></a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="user-info" id="openProfileBtn" aria-label="Editar perfil">
+        <div class="user-avatar" id="sidebarAvatar" aria-hidden="true"><span class="user-avatar-initials">P</span></div>
+        <div class="user-details"><span class="user-name" id="sidebarUserName">Professor</span><span class="user-role">Administrador</span></div>
+        <i class="fa-solid fa-pen-to-square user-edit-icon" aria-hidden="true"></i>
+      </button>
+      <button class="btn-icon-only" id="settingsBtn" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-title"><h2>Materiais</h2></div>
+      <div class="topbar-actions" data-admin-only>
+        <button class="btn btn--ghost btn--sm" id="addFolderBtn" aria-label="Nova pasta">
+          <i class="fa-solid fa-folder-plus"></i><span>Nova Pasta</span>
+        </button>
+        <button class="btn btn--primary btn--sm" id="addMaterialBtn" aria-label="Novo material">
+          <i class="fa-solid fa-plus"></i><span>Novo Material</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content" id="mainContent">
+
+      <section class="toolbar toolbar--cards-align" aria-label="Busca e filtros">
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="search" id="materialSearch" class="search-input" placeholder="Buscar material..." aria-label="Buscar material ou pasta" />
+        </div>
+        <div class="filter-group">
+          <select class="form-select" id="materialType" aria-label="Filtrar por tipo">
+            <option value="">Todos os tipos</option>
+            <option value="pdf">Com PDF</option>
+            <option value="link">Com link</option>
+          </select>
+          <select class="form-select" id="materialSort" aria-label="Ordenar">
+            <option value="name-asc">Nome (A–Z)</option>
+            <option value="name-desc">Nome (Z–A)</option>
+            <option value="date-desc">Mais recentes</option>
+            <option value="date-asc">Mais antigos</option>
+          </select>
+        </div>
+        <div class="results-count" id="materialsCount" aria-live="polite"></div>
+      </section>
+
+      <nav class="mat-path" id="materialPath" aria-label="Pasta atual" hidden></nav>
+
+      <section class="cards-grid mat-folders" id="foldersGrid" aria-label="Pastas"></section>
+
+      <section class="cards-grid" id="materialsGrid" aria-label="Materiais"></section>
+
+    </main>
+  </div>
+
+  <!-- ===== MODAL: Visualizar material ===== -->
+  <div class="modal-overlay modal-overlay--preview" id="previewOverlay" aria-hidden="true">
+    <div class="modal modal--preview" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="modal-header">
+        <div class="mat-preview-heading">
+          <h3 class="modal-title" id="previewTitle"></h3>
+          <span class="modal-subtitle" id="previewFolder"></span>
+        </div>
+        <button class="modal-close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="tabs" id="previewTabs" role="tablist" hidden>
+        <button class="tab" role="tab" data-kind="link"><i class="fa-solid fa-display"></i> Apresentação</button>
+        <button class="tab" role="tab" data-kind="pdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+      </div>
+      <div class="modal-body">
+        <p class="mat-preview-desc" id="previewDesc"></p>
+        <div class="mat-preview-frame" id="previewFrame"></div>
+      </div>
+      <div class="modal-footer" id="previewActions"></div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: Material ===== -->
+  <div class="modal-overlay" id="materialModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="materialModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="materialModalTitle">Novo Material</h3>
+        <button class="modal-close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="modal-body" id="materialForm" novalidate>
+        <div class="form-group">
+          <label for="materialTitle" class="form-label">Título <span class="required">*</span></label>
+          <input type="text" id="materialTitle" class="form-input" maxlength="150" placeholder="Ex: Unit 1 – Verb to be" />
+          <span class="form-error" id="materialTitleError"></span>
+        </div>
+        <div class="form-group">
+          <label for="materialFolder" class="form-label">Pasta</label>
+          <select id="materialFolder" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="materialDescription" class="form-label">Descrição <span class="text-muted">(opcional)</span></label>
+          <textarea id="materialDescription" class="form-textarea" rows="3" placeholder="Objetivo da aula, como usar, duração..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="materialLink" class="form-label">Link da apresentação</label>
+          <input type="url" id="materialLink" class="form-input" inputmode="url" placeholder="https://www.canva.com/design/.../view" />
+          <span class="form-hint">No Canva, use o link público de visualização (Compartilhar). Com ele, a apresentação abre aqui dentro.</span>
+          <span class="form-error" id="materialLinkError"></span>
+        </div>
+        <div class="form-group">
+          <span class="form-label">PDF</span>
+          <div class="mat-file">
+            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+            <span class="mat-file-name" id="materialFileName"></span>
+            <button type="button" class="action-btn action-btn--delete" id="materialFileRemove" title="Remover PDF" aria-label="Remover PDF"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="btn btn--ghost btn--sm" id="materialFileBtn">Escolher PDF</button>
+            <input type="file" id="materialFile" accept="application/pdf,.pdf" aria-label="Arquivo PDF" hidden />
+          </div>
+          <span class="form-hint">Até 50 MB.</span>
+          <span class="form-error" id="materialFileError"></span>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--ghost" data-close="materialModalOverlay">Cancelar</button>
+        <button type="submit" form="materialForm" class="btn btn--primary" id="materialSave">
+          <i class="fa-solid fa-floppy-disk btn-icon"></i><span class="btn-loader"></span> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: Pasta ===== -->
+  <div class="modal-overlay" id="folderModalOverlay" aria-hidden="true">
+    <div class="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="folderModalTitle">Nova Pasta</h3>
+        <button class="modal-close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="modal-body" id="folderForm" novalidate>
+        <div class="form-group">
+          <label for="folderName" class="form-label">Nome <span class="required">*</span></label>
+          <input type="text" id="folderName" class="form-input" maxlength="80" placeholder="Ex: A1 – Beginner" />
+          <span class="form-error" id="folderNameError"></span>
+        </div>
+        <div class="form-group">
+          <label for="folderParent" class="form-label">Dentro de</label>
+          <select id="folderParent" class="form-select"></select>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--ghost" data-close="folderModalOverlay">Cancelar</button>
+        <button type="submit" form="folderForm" class="btn btn--primary" id="folderSave">
+          <i class="fa-solid fa-floppy-disk btn-icon"></i><span class="btn-loader"></span> Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: Confirmação Exclusão ===== -->
+  <div class="modal-overlay" id="matDeleteOverlay" aria-hidden="true">
+    <div class="modal modal--confirm" role="alertdialog" aria-modal="true" aria-labelledby="matDeleteTitle" aria-describedby="matDeleteDesc">
+      <div class="modal-header">
+        <h3 class="modal-title modal-title--danger" id="matDeleteTitle"><i class="fa-solid fa-triangle-exclamation"></i> Confirmar exclusão</h3>
+      </div>
+      <div class="modal-body"><p id="matDeleteDesc"></p></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--ghost" data-close="matDeleteOverlay">Cancelar</button>
+        <button type="button" class="btn btn--danger" id="matDeleteConfirm">
+          <i class="fa-solid fa-trash btn-icon"></i><span class="btn-loader"></span> Excluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="../js/supabase.js" defer></script>
+  <script src="../js/theme.js" defer></script>
+  <script src="../js/utils.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/sidebar.js" defer></script>
+  <script src="../js/modals.js" defer></script>
+  <script src="../js/profile.js" defer></script>
+  <script src="../js/materiais.js" defer></script>
+</body>
+</html>

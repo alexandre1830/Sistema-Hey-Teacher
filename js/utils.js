@@ -174,6 +174,11 @@ HT.utils = (() => {
     return !!student && payment.reference >= (student.contractStart || '').slice(0, 7);
   }
 
+  /* ---------- Texto digitado dentro de HTML ---------- */
+  function escapeHtml(text) {
+    return String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  }
+
   /* ---------- Badge HTML ---------- */
   function statusBadge(status) {
     const label = formatStatus(status);
@@ -262,7 +267,7 @@ HT.utils = (() => {
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
     formatLevel, formatLevelShort, formatStatus, formatMethod, getInitials,
     groupLessons, countsInFinances,
-    statusBadge, levelBadge, showToast,
+    escapeHtml, statusBadge, levelBadge, showToast,
     debounce, qs, qsa, setTextContent, setInputValue, getInputValue,
     show, hide, toggle,
   };

@@ -675,6 +675,120 @@ HT.storage = (() => {
   }
 
   /* ====================================================================
+     MATERIAIS — pastas, materiais e PDFs (bucket privado "materials").
+     O admin gerencia; o professor só lê (garantido pelas políticas do banco).
+     ==================================================================== */
+
+  const _files = () => db.storage.from('materials');
+
+  function _toMaterialFolder(r) {
+    return { id: r.id, parentId: r.parent_id || null, name: r.name, createdAt: r.created_at };
+  }
+
+  function _toMaterial(r) {
+    return {
+      id: r.id, folderId: r.folder_id || null, title: r.title,
+      description: r.description || '', link: r.link || '',
+      filePath: r.file_path || null, fileName: r.file_name || '', fileSize: r.file_size || 0,
+      createdAt: r.created_at,
+    };
+  }
+
+  async function getMaterialFolders() {
+    const sid = await _schoolId();
+    const { data, error } = await db.from('material_folders')
+      .select('*').eq('user_id', sid).order('name');
+    if (error) throw error;
+    return data.map(_toMaterialFolder);
+  }
+
+  async function saveMaterialFolder(d) {
+    const sid = await _schoolId();
+    const row = { name: d.name, parent_id: d.parentId || null };
+    const { data, error } = d.id
+      ? await db.from('material_folders').update(row).eq('id', d.id).eq('user_id', sid).select().single()
+      : await db.from('material_folders').insert({ ...row, user_id: sid }).select().single();
+    if (error) throw error;
+    return _toMaterialFolder(data);
+  }
+
+  /* Excluir a pasta não apaga nada de dentro: o conteúdo sobe para a pasta de cima */
+  async function deleteMaterialFolder(folder) {
+    const sid   = await _schoolId();
+    const steps = [
+      () => db.from('materials').update({ folder_id: folder.parentId }).eq('folder_id', folder.id).eq('user_id', sid),
+      () => db.from('material_folders').update({ parent_id: folder.parentId }).eq('parent_id', folder.id).eq('user_id', sid),
+      () => db.from('material_folders').delete().eq('id', folder.id).eq('user_id', sid),
+    ];
+    for (const step of steps) {
+      const { error } = await step();
+      if (error) throw error;
+    }
+  }
+
+  async function getMaterials() {
+    const sid = await _schoolId();
+    const { data, error } = await db.from('materials')
+      .select('*').eq('user_id', sid).order('title');
+    if (error) throw error;
+    return data.map(_toMaterial);
+  }
+
+  /* Um PDF que sobra não atrapalha o uso: a falha aqui só vai para o console */
+  async function _removeFile(path) {
+    const { error } = await _files().remove([path]);
+    if (error) console.error('PDF não removido do armazenamento:', error);
+  }
+
+  /* d.file é um PDF novo; sem ele, d.filePath mantém o atual (null remove).
+     O PDF antigo (previousPath) só é apagado depois que o registro foi salvo. */
+  async function saveMaterial(d, previousPath = null) {
+    const sid = await _schoolId();
+    const row = {
+      folder_id: d.folderId || null, title: d.title,
+      description: d.description || null, link: d.link || null,
+      file_path: d.filePath || null,
+      file_name: d.filePath ? d.fileName : null,
+      file_size: d.filePath ? d.fileSize : null,
+    };
+
+    if (d.file) {
+      const path = `${sid}/${crypto.randomUUID()}.pdf`;
+      const { error } = await _files().upload(path, d.file, { contentType: 'application/pdf' });
+      if (error) throw error;
+      Object.assign(row, { file_path: path, file_name: d.file.name, file_size: d.file.size });
+    }
+
+    const { data, error } = d.id
+      ? await db.from('materials').update(row).eq('id', d.id).eq('user_id', sid).select().single()
+      : await db.from('materials').insert({ ...row, user_id: sid }).select().single();
+    if (error) {
+      if (d.file) await _removeFile(row.file_path);
+      throw error;
+    }
+    if (previousPath && previousPath !== row.file_path) await _removeFile(previousPath);
+    return _toMaterial(data);
+  }
+
+  async function deleteMaterial(material) {
+    const sid = await _schoolId();
+    const { error } = await db.from('materials')
+      .delete().eq('id', material.id).eq('user_id', sid);
+    if (error) throw error;
+    if (material.filePath) await _removeFile(material.filePath);
+  }
+
+  /* Endereços temporários (1 hora) para ver e para baixar o PDF */
+  async function getMaterialFileUrls(material) {
+    const [view, download] = await Promise.all([
+      _files().createSignedUrl(material.filePath, 3600),
+      _files().createSignedUrl(material.filePath, 3600, { download: material.fileName || true }),
+    ]);
+    if (view.error || download.error) throw view.error || download.error;
+    return { view: view.data.signedUrl, download: download.data.signedUrl };
+  }
+
+  /* ====================================================================
      STUBS de compatibilidade (localStorage não é mais usado)
      ==================================================================== */
   function seedData() { /* no-op — dados reais via Supabase */ }
@@ -691,6 +805,8 @@ HT.storage = (() => {
     getProgressContents,   saveProgressContent,  deleteProgressContent,
     getStudentProgressRecords, getAllStudentProgress,
     saveStudentProgress, bulkSaveStudentProgress, deleteStudentProgress,
+    getMaterialFolders, saveMaterialFolder, deleteMaterialFolder,
+    getMaterials, saveMaterial, deleteMaterial, getMaterialFileUrls,
     seedData, clearAll,
   };
 

@@ -128,7 +128,7 @@ Diferenças mantidas de propósito:
 
 | Item | Aqui | Portal |
 | --- | --- | --- |
-| Menu no celular | Gaveta lateral (são 7 páginas) | Barra de abas com 5 itens |
+| Menu no celular | Gaveta lateral (são 8 páginas) | Barra de abas com 5 itens |
 | Barra lateral fixa | A partir de 768 px (244 px de largura até 1199 px, depois 264 px) | A partir de 1024 px |
 | Ícones | Font Awesome | Lucide |
 | Tema | Claro ou escuro, chave `ht_theme` | Também automático, chave `ht-theme` |
