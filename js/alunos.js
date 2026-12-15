@@ -456,7 +456,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    tbody.innerHTML = payments.slice(0, 10).map(p => `
+    tbody.innerHTML = payments.map(p => `
       <tr>
         <td>${utils.formatMonthYear(p.reference)}</td>
         <td>${utils.formatCurrency(p.amount)}</td>

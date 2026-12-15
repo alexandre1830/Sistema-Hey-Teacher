@@ -951,12 +951,15 @@
 
 }
 
-/* Frequência no perfil do aluno: cabe na tela, com a observação inteira sem rolar para o lado */
+/* Frequência e Finanças no perfil do aluno: cabem na tela, sem rolar para o lado */
 @media (max-width: 767px) {
-  #tabAttendance .data-table { min-width: 0; }
-  #tabAttendance .data-table th,
-  #tabAttendance .data-table td { padding: 10px 6px; vertical-align: top; }
-  #tabAttendance .data-table th { letter-spacing: 0; }
+  :is(#tabAttendance, #tabFinance) .data-table { min-width: 0; }
+  :is(#tabAttendance, #tabFinance) .data-table :is(th, td) { padding: 10px 6px; }
+  :is(#tabAttendance, #tabFinance) .data-table th { letter-spacing: 0; }
+  #tabFinance .finance-summary { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }   /* são 2 cartões */
+  #tabFinance .data-table :is(th, td) { padding-inline: 4px; font-size: .75rem; }
+  #tabFinance .data-table .badge { padding-inline: 7px; font-size: .6875rem; }
+  #tabAttendance .data-table td { vertical-align: top; }
   #tabAttendance .data-table td { overflow-wrap: anywhere; }
   #tabAttendance .data-table td:first-child { white-space: nowrap; font-size: .8125rem; }
 }
