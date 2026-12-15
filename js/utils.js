@@ -150,6 +150,24 @@ HT.utils = (() => {
       .join('');
   }
 
+  /* Junta os registros de frequência (um por aluno) em aulas: mesma turma e mesma data
+     formam uma só. Aluno repetido no mesmo dia indica uma segunda aula da turma.
+     Registro sem turma é uma aula individual. */
+  function groupLessons(records) {
+    const lessons = [];
+    const byDay   = new Map();
+    const ordered = [...records].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+    for (const r of ordered) {
+      const day      = r.classId ? byDay.get(r.classId + r.date) || [] : [];
+      const existing = day.find(l => !l.records.some(x => x.studentId === r.studentId));
+      if (existing) { existing.records.push(r); continue; }
+      const lesson = { key: r.id, classId: r.classId, date: r.date, records: [r] };
+      lessons.push(lesson);
+      if (r.classId) byDay.set(r.classId + r.date, [...day, lesson]);
+    }
+    return lessons;
+  }
+
   /* ---------- Badge HTML ---------- */
   function statusBadge(status) {
     const label = formatStatus(status);
@@ -237,6 +255,7 @@ HT.utils = (() => {
     formatDate, formatMonthYear, parseMonthYear, addMonths, isOverdue,
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
     formatLevel, formatLevelShort, formatStatus, formatMethod, getInitials,
+    groupLessons,
     statusBadge, levelBadge, showToast,
     debounce, qs, qsa, setTextContent, setInputValue, getInputValue,
     show, hide, toggle,

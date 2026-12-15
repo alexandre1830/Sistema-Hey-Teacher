@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     utils.setTextContent('statStudents', students.filter(s => (s.status || 'active') === 'active').length);
     utils.setTextContent('statClasses',  classes.length);
-    utils.setTextContent('statLessons',  monthAtt.length);
+    utils.setTextContent('statLessons',  utils.groupLessons(monthAtt).length);
     utils.setTextContent('statRevenue',  utils.formatCurrency(revenue));
   }
 

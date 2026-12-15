@@ -26,7 +26,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let   currentPage     = 1;
   let   sortField       = 'date';
   let   sortDir         = 'desc';
-  let   pendingDeleteId = null;
+  let   pendingDelete   = null;   // aula a excluir
+  let   editingLesson   = null;   // aula de turma aberta no modal de registro
 
   /* ====== Refs ====== */
   const searchInput     = document.getElementById('attStudentSearch');
@@ -71,6 +72,30 @@ document.addEventListener('DOMContentLoaded', async () => {
       + allClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
   }
 
+  /* ====== Aulas ======
+     O banco guarda um registro por aluno; a tela trabalha com aulas
+     (utils.groupLessons): a turma inteira numa linha só. */
+  const canEditLesson = l => l.records.every(canEdit);
+  const findLesson    = key => utils.groupLessons(allAttendance).find(l => l.key === key) || null;
+  const studentName   = r => findStudent(r.studentId)?.name || '—';
+  const byName        = (a, b) => studentName(a).localeCompare(studentName(b));
+
+  function lessonStatusBadge(lesson) {
+    if (!lesson.classId) return utils.statusBadge(lesson.records[0].status);
+    const total   = lesson.records.length;
+    const present = lesson.records.filter(r => r.status === 'present').length;
+    const type    = present === total ? 'present' : present ? 'justified' : 'absent';
+    return `<span class="badge badge--${type}">${present} de ${total} presente${total !== 1 ? 's' : ''}</span>`;
+  }
+
+  function lessonStudents(lesson) {
+    const mark = { absent: ' <span class="att-mark att-mark--absent">(falta)</span>',
+                   justified: ' <span class="att-mark att-mark--justified">(falta justificada)</span>' };
+    return [...lesson.records].sort(byName)
+      .map(r => studentName(r) + (lesson.classId ? (mark[r.status] || '') : ''))
+      .join(', ');
+  }
+
   /* ====== Stats ====== */
   function loadStats() {
     const month   = utils.getCurrentMonth();
@@ -79,7 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const absent  = records.filter(r => r.status !== 'present').length;
     const rate    = records.length ? Math.round((present / records.length) * 100) : 0;
 
-    utils.setTextContent('statMonthLessons', records.length);
+    utils.setTextContent('statMonthLessons', utils.groupLessons(records).length);
     utils.setTextContent('statMonthPresent', present);
     utils.setTextContent('statMonthAbsent',  absent);
     utils.setTextContent('statMonthRate',    `${rate}%`);
@@ -93,16 +118,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const cls    = classFilter?.value  || '';
     const status = statusFilter?.value || '';
 
-    return allAttendance.filter(r => {
-      if (from   && r.date < from) return false;
-      if (to     && r.date > to)   return false;
-      if (status && r.status !== status) return false;
-      if (cls    && r.classId !== cls)   return false;
-      if (q) {
-        const s = findStudent(r.studentId);
-        if (!s || !s.name.toLowerCase().includes(q)) return false;
-      }
-      return true;
+    /* Busca e status: basta um aluno corresponder para a aula aparecer inteira */
+    return utils.groupLessons(allAttendance).filter(l => {
+      if (from && l.date < from) return false;
+      if (to   && l.date > to)   return false;
+      if (cls  && l.classId !== cls) return false;
+      return l.records.some(r =>
+        (!status || r.status === status) &&
+        (!q || (findStudent(r.studentId)?.name || '').toLowerCase().includes(q)));
     });
   }
 
@@ -112,10 +135,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (sortField === 'date') {
         va = a.date; vb = b.date;
       } else if (sortField === 'student') {
-        va = findStudent(a.studentId)?.name || '';
-        vb = findStudent(b.studentId)?.name || '';
+        va = [...a.records].sort(byName).map(studentName).join();
+        vb = [...b.records].sort(byName).map(studentName).join();
       } else if (sortField === 'status') {
-        va = a.status; vb = b.status;
+        /* Proporção de presentes: aulas com mais faltas primeiro */
+        const rate = l => l.records.filter(r => r.status === 'present').length / l.records.length;
+        va = rate(a); vb = rate(b);
       } else {
         va = a[sortField] || ''; vb = b[sortField] || '';
       }
@@ -136,7 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Contagem
     const countEl = document.getElementById('attCount');
-    if (countEl) countEl.textContent = `${total} registro${total !== 1 ? 's' : ''}`;
+    if (countEl) countEl.textContent = `${total} aula${total !== 1 ? 's' : ''}`;
 
     // Tabela
     if (tbody) {
@@ -145,24 +170,24 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="empty-state"><i class="fa-regular fa-calendar-xmark empty-state-icon"></i>
           <p class="empty-state-title">Nenhum registro encontrado</p></div></td></tr>`;
       } else {
-        tbody.innerHTML = page.map(r => {
-          const student = findStudent(r.studentId);
-          const cls     = r.classId ? findClass(r.classId) : null;
+        tbody.innerHTML = page.map(l => {
+          const r   = l.records[0];   // conteúdo e observações são iguais na aula toda
+          const cls = l.classId ? findClass(l.classId) : null;
           return `
             <tr>
-              <td>${utils.formatDate(r.date)}</td>
-              <td>${student?.name || '—'}</td>
-              <td class="text-small text-muted">${cls?.name || 'Individual'}</td>
-              <td>${utils.statusBadge(r.status)}</td>
+              <td>${utils.formatDate(l.date)}</td>
+              <td class="att-students-cell">${lessonStudents(l)}</td>
+              <td class="text-small text-muted">${l.classId ? (cls?.name || 'Turma') : 'Individual'}</td>
+              <td>${lessonStatusBadge(l)}</td>
               <td class="text-small text-muted">${r.lessonContent
                   ? `<span class="lesson-content-cell" title="${r.lessonContent.replace(/"/g,'&quot;')}">${r.lessonContent.length > 40 ? r.lessonContent.slice(0,40) + '…' : r.lessonContent}</span>`
                   : (r.notes || '—')}</td>
               <td>
-                <div class="table-row-actions">${canEdit(r) ? `
-                  <button class="action-btn action-btn--edit" data-id="${r.id}" title="Editar">
+                <div class="table-row-actions">${canEditLesson(l) ? `
+                  <button class="action-btn action-btn--edit" data-key="${l.key}" title="Editar">
                     <i class="fa-solid fa-pen-to-square"></i>
                   </button>
-                  <button class="action-btn action-btn--delete" data-id="${r.id}" title="Excluir">
+                  <button class="action-btn action-btn--delete" data-key="${l.key}" title="Excluir">
                     <i class="fa-solid fa-trash"></i>
                   </button>` : `
                   <span class="text-small text-muted" title="Lançado por outra pessoa">—</span>`}
@@ -172,9 +197,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }).join('');
 
         tbody.querySelectorAll('.action-btn--edit').forEach(btn =>
-          btn.addEventListener('click', () => openEditRecord(btn.dataset.id)));
+          btn.addEventListener('click', () => openEdit(btn.dataset.key)));
         tbody.querySelectorAll('.action-btn--delete').forEach(btn =>
-          btn.addEventListener('click', () => confirmDelete(btn.dataset.id)));
+          btn.addEventListener('click', () => confirmDelete(btn.dataset.key)));
       }
     }
 
@@ -310,6 +335,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const form = document.getElementById('attForm');
     if (!form) return;
     form.reset();
+    editingLesson = null;
+    document.getElementById('attClassSelect').disabled = false;
+    document.getElementById('attCurriculumGroup').hidden = false;
+    document.getElementById('attDateError').textContent = '';
     document.getElementById('attId').value = '';
     document.getElementById('attModalTitle').textContent = 'Registrar Aula';
     document.getElementById('attDate').value = utils.getCurrentDate();
@@ -326,6 +355,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     buildCurriculumPicker();
     buildStudentList(null);
     modals.open('attModalOverlay');
+  }
+
+  /* ====== Modal Editar Aula de Turma (mesmo formulário do registro) ====== */
+  function openEditLesson(lesson) {
+    openAttModal();
+    editingLesson = lesson;
+    document.getElementById('attModalTitle').textContent  = 'Editar Aula da Turma';
+    document.getElementById('attDate').value              = lesson.date;
+    document.getElementById('attLessonContent').value     = lesson.records[0].lessonContent;
+    document.getElementById('attGeneralNotes').value      = lesson.records[0].notes;
+    const classSelect = document.getElementById('attClassSelect');
+    classSelect.value    = lesson.classId;
+    classSelect.disabled = true;
+    /* O progresso do currículo só é lançado no registro da aula */
+    document.getElementById('attCurriculumGroup').hidden = true;
+
+    const container = document.getElementById('attStudentsList');
+    container.classList.remove('att-students-selector--individual');
+    container.innerHTML = '';
+    [...lesson.records].sort(byName).forEach(r => {
+      const row = makeStudentRow(findStudent(r.studentId) || { id: r.studentId, name: '—' });
+      row.querySelector(`.att-status-btn[data-status="${r.status}"]`)?.click();
+      container.appendChild(row);
+    });
+  }
+
+  function openEdit(key) {
+    const lesson = findLesson(key);
+    if (!lesson) return;
+    if (lesson.classId) openEditLesson(lesson);
+    else openEditRecord(lesson.records[0].id);
+  }
+
+  /* Alunos adicionados um a um, mas todos da mesma turma: é aula da turma */
+  function sharedClassId(studentIds) {
+    if (studentIds.length < 2) return null;
+    const cls = allClasses.find(c => (ctx.role === 'admin' || c.teacherId === ctx.uid) && studentIds.every(id => (c.studentIds || []).includes(id)));
+    return cls?.id || null;
   }
 
   document.getElementById('addAttendanceBtn')?.addEventListener('click', openAttModal);
@@ -558,7 +625,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('attForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const dateVal       = document.getElementById('attDate').value;
-    const classId       = document.getElementById('attClassSelect')?.value || null;
+    let   classId       = document.getElementById('attClassSelect')?.value || null;
     const notes         = document.getElementById('attGeneralNotes')?.value || '';
     const lessonContent = document.getElementById('attLessonContent')?.value.trim() || '';
     const contentIds    = getCheckedContentIds();
@@ -584,12 +651,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         status:    row.querySelector('input[type=hidden]')?.value || 'present',
       }));
 
-      await Promise.all(attRows.map(({ studentId, status }) =>
-        storage.saveAttendance({ studentId, classId, date: dateVal, status, notes, lessonContent })
-      ));
+      if (editingLesson) {
+        classId = editingLesson.classId;
+        await Promise.all(editingLesson.records.map(r => storage.saveAttendance({
+          id: r.id, studentId: r.studentId, classId, date: dateVal, notes, lessonContent,
+          status: attRows.find(a => a.studentId === r.studentId)?.status || r.status,
+        })));
+      } else {
+        classId = classId || sharedClassId(attRows.map(r => r.studentId));
+        await Promise.all(attRows.map(({ studentId, status }) =>
+          storage.saveAttendance({ studentId, classId, date: dateVal, status, notes, lessonContent })
+        ));
+      }
 
       /* Registrar progresso nos conteúdos selecionados (apenas presentes/justificados) */
-      if (contentIds.length) {
+      if (!editingLesson && contentIds.length) {
         const eligible = attRows.filter(r => r.status === 'present' || r.status === 'justified');
         const progressRecords = [];
         eligible.forEach(({ studentId }) => {
@@ -603,7 +679,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       modals.close('attModalOverlay');
-      utils.showToast('Frequência registrada!', 'success');
+      utils.showToast(editingLesson ? 'Frequência atualizada!' : 'Frequência registrada!', 'success');
       allAttendance = await storage.getAttendance();
       loadStats();
       render();
@@ -664,7 +740,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!status) return;
 
     try {
-      await storage.saveAttendance({ id, studentId, date, status, lessonContent, notes });
+      await storage.saveAttendance({ id, studentId, classId: allAttendance.find(r => r.id === id)?.classId, date, status, lessonContent, notes });
       modals.close('attEditOverlay');
       utils.showToast('Frequência atualizada!', 'success');
       allAttendance = await storage.getAttendance();
@@ -677,18 +753,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ====== Confirmar Exclusão ====== */
-  function confirmDelete(id) {
-    pendingDeleteId = id;
+  function confirmDelete(key) {
+    pendingDelete = findLesson(key);
+    if (!pendingDelete) return;
+    const n = pendingDelete.records.length;
+    utils.setTextContent('deleteConfirmDesc', pendingDelete.classId
+      ? `Excluir a aula da turma ${findClass(pendingDelete.classId)?.name || ''} de ${utils.formatDate(pendingDelete.date)}? A frequência ${n > 1 ? `dos ${n} alunos` : 'do aluno'} será apagada.`
+      : 'Tem certeza que deseja excluir este registro?');
     modals.open('deleteConfirmOverlay');
   }
 
   document.getElementById('deleteConfirm')?.addEventListener('click', async () => {
-    if (!pendingDeleteId) return;
+    if (!pendingDelete) return;
     try {
-      await storage.deleteAttendance(pendingDeleteId);
+      await storage.deleteAttendance(pendingDelete.records.map(r => r.id));
       modals.close('deleteConfirmOverlay');
-      utils.showToast('Registro excluído.', 'warning');
-      pendingDeleteId = null;
+      utils.showToast(pendingDelete.classId ? 'Aula excluída.' : 'Registro excluído.', 'warning');
+      pendingDelete = null;
       allAttendance = await storage.getAttendance();
       loadStats();
       render();
@@ -700,7 +781,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('deleteCancel')?.addEventListener('click', () => {
     modals.close('deleteConfirmOverlay');
-    pendingDeleteId = null;
+    pendingDelete = null;
   });
 
   /* ====== Exportar CSV ====== */
@@ -711,17 +792,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    const header = ['Data', 'Aluno', 'Turma', 'Status', 'Conteúdo Ministrado', 'Observações'];
+    const header = ['Data', 'Aluno(s)', 'Turma', 'Status', 'Conteúdo Ministrado', 'Observações'];
     const statusLabel = { present: 'Presente', absent: 'Falta', justified: 'Justificada' };
 
-    const rows = filtered.map(r => {
-      const student = findStudent(r.studentId);
-      const cls     = r.classId ? findClass(r.classId) : null;
+    const rows = filtered.map(l => {
+      const r       = l.records[0];
+      const label   = x => statusLabel[x.status] || x.status;
+      const present = l.records.filter(x => x.status === 'present').length;
       return [
-        utils.formatDate(r.date),
-        student?.name || '—',
-        cls?.name     || 'Individual',
-        statusLabel[r.status] || r.status,
+        utils.formatDate(l.date),
+        [...l.records].sort(byName).map(x => studentName(x) + (l.classId ? ` (${label(x)})` : '')).join('; '),
+        l.classId ? (findClass(l.classId)?.name || 'Turma') : 'Individual',
+        l.classId ? `${present} de ${l.records.length} presentes` : label(r),
         r.lessonContent || '',
         r.notes || '',
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');

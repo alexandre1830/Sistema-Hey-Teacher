@@ -374,10 +374,11 @@ HT.storage = (() => {
     }
   }
 
-  async function deleteAttendance(id) {
+  /* ids: registros de uma aula (todos apagados numa única operação) */
+  async function deleteAttendance(ids) {
     const sid = await _schoolId();
     const { error } = await db.from('attendance')
-      .delete().eq('id', id).eq('user_id', sid);
+      .delete().in('id', ids).eq('user_id', sid);
     if (error) throw error;
   }
 
