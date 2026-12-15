@@ -24,6 +24,15 @@ HT.calendar = (() => {
     _classes  = classes;
   }
 
+  /* Primeira data com aula: o início do aluno. Na turma, vale o primeiro aluno ativo a começar;
+     se algum não tem data de início, não há restrição. */
+  function classStart(cls, students) {
+    const starts = students
+      .filter(s => (s.status || 'active') === 'active' && (cls.studentIds || []).includes(s.id))
+      .map(s => s.contractStart || '');
+    return starts.sort()[0] || '';
+  }
+
   /* ---------- Gerar eventos recorrentes (síncrono, dados já carregados) ---------- */
   function buildEvents(students, classes) {
     const events = [];
@@ -36,6 +45,7 @@ HT.calendar = (() => {
     /* Aulas de turmas */
     classes.forEach(cls => {
       const color = colorFor(cls.id);
+      const firstDay = classStart(cls, students);
       (cls.schedules || []).forEach(sched => {
         if (!sched.day || !sched.time) return;
         const dayNum = HT.utils.getDayNumber(sched.day);
@@ -46,6 +56,7 @@ HT.calendar = (() => {
 
         while (d <= end) {
           const dateStr  = HT.utils.toLocalDate(d);
+          if (dateStr < firstDay) { d.setDate(d.getDate() + 7); continue; }
           const [h, m]   = sched.time.split(':').map(Number);
           const startISO = `${dateStr}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00`;
           const endMin   = h * 60 + m + (sched.duration || 60);
@@ -73,6 +84,7 @@ HT.calendar = (() => {
           : (student.day ? [{ day: student.day, time: student.time, duration: student.duration || 60 }] : []);
 
         const color = colorFor(student.id);
+        const firstDay = student.contractStart || '';
 
         schedules.forEach(sched => {
           if (!sched.day || !sched.time) return;
@@ -84,6 +96,7 @@ HT.calendar = (() => {
 
           while (d <= end) {
             const dateStr  = HT.utils.toLocalDate(d);
+            if (dateStr < firstDay) { d.setDate(d.getDate() + 7); continue; }
             const [h, m]   = sched.time.split(':').map(Number);
             const startISO = `${dateStr}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00`;
             const endMin   = h * 60 + m + (sched.duration || 60);

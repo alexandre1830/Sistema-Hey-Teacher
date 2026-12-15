@@ -23,13 +23,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     storage.getPayments(),
   ]);
 
+  await storage.fillMissingStartDates(students, payments);
+
   /* Injeta dados no calendar para evitar chamadas duplicadas ao Supabase */
   calendar.setData(students, classes);
 
   /* ---------- Cards de resumo ---------- */
   function loadStats() {
     const monthAtt  = attendance.filter(r => r.date.startsWith(month));
-    const monthPaid = payments.filter(p => p.reference === month && p.status === 'paid');
+    const monthPaid = payments.filter(p => p.reference === month && p.status === 'paid'
+      && utils.countsInFinances(p, students.find(s => s.id === p.studentId)));
     const revenue   = monthPaid.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
     utils.setTextContent('statStudents', students.filter(s => (s.status || 'active') === 'active').length);

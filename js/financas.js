@@ -33,12 +33,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       storage.getStudents(),
       storage.getPayments(),
     ]);
+    await storage.fillMissingStartDates(allStudents, allPayments);
   }
 
-  /* ====== Utilitário: IDs de alunos existentes ====== */
-  function activeStudentIds() {
-    return new Set(allStudents.map(s => s.id));
-  }
+  /* Entra nas contas: aluno existente e mês a partir do início dele */
+  const counts = p => utils.countsInFinances(p, findStudent(p.studentId));
 
   /* ====== Mensalidades previstas ====== */
   function lastDayOfMonth(month) {
@@ -47,11 +46,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   /* Vencimento no mês: dia de vencimento do aluno (limitado ao último dia do mês);
-     sem dia definido, vence no último dia do mês */
+     sem dia definido, vence no último dia do mês. Nunca antes do início do aluno */
   function dueDateFor(student, month) {
     const last = lastDayOfMonth(month);
     const day  = Math.min(Number(student.payDay) || last, last);
-    return `${month}-${String(day).padStart(2, '0')}`;
+    const due  = `${month}-${String(day).padStart(2, '0')}`;
+    const start = student.contractStart || '';
+    return start.startsWith(month) && due < start ? start : due;
   }
 
   /* Aluno deve mensalidade no mês: ativo, com valor e dentro do contrato
@@ -79,10 +80,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     return allPayments.reduce((min, p) => (p.reference < min ? p.reference : min), utils.getCurrentMonth());
   }
 
-  /* Pagamentos do mês: registros salvos + mensalidades previstas ainda sem registro */
+  /* Pagamentos do mês: registros salvos + mensalidades previstas ainda sem registro.
+     Registro de mês anterior ao início do aluno aparece na lista, mas fora das somas (counted) */
   function getMonthPayments(month) {
-    const valid      = activeStudentIds();
-    const saved      = allPayments.filter(p => p.reference === month && valid.has(p.studentId));
+    const saved      = allPayments.filter(p => p.reference === month && findStudent(p.studentId));
     const withRecord = new Set(saved.map(p => p.studentId));
     const tracked    = month >= trackingStartMonth();
     const expected   = allStudents
@@ -92,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         amount: Number(s.monthlyFee), dueDate: dueDateFor(s, month), status: 'pending',
         paidDate: null, method: null,
       }));
-    return [...saved, ...expected].map(p => ({ ...p, status: effectiveStatus(p) }));
+    return [...saved, ...expected].map(p => ({ ...p, status: effectiveStatus(p), counted: counts(p) }));
   }
 
   /* Faturamento projetado: soma das mensalidades dos alunos ativos no mês */
@@ -103,7 +104,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function sumAmount(list) {
-    return list.reduce((s, p) => s + Number(p.amount), 0);
+    return list.reduce((s, p) => s + (p.counted ? Number(p.amount) : 0), 0);
+  }
+
+  function paymentBadge(p) {
+    return p.counted ? utils.statusBadge(p.status)
+      : '<span class="badge badge--inactive" title="O aluno ainda não tinha começado: não entra nas contas deste mês">Antes do início</span>';
   }
 
   /* ====== Período ====== */
@@ -120,7 +126,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* ====== Resumo ====== */
   function loadSummary() {
-    const valid    = activeStudentIds();
     const payments = getMonthPayments(currentMonth);
 
     const totalPaid    = sumAmount(payments.filter(p => p.status === 'paid'));
@@ -134,7 +139,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Tendência vs mês anterior
     const prevMonthPayments = allPayments
-      .filter(p => p.reference === utils.addMonths(currentMonth, -1) && p.status === 'paid' && valid.has(p.studentId));
+      .filter(p => p.reference === utils.addMonths(currentMonth, -1) && p.status === 'paid' && counts(p));
     const prevTotal = prevMonthPayments.reduce((s, p) => s + Number(p.amount), 0);
     const trendEl   = document.getElementById('finTrendValue');
     const trendIcon = document.querySelector('.stat-trend i');
@@ -216,11 +221,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function getRevenueData(year) {
     const months  = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-    const valid   = activeStudentIds();
     const data    = months.map((_, i) => {
       const ref      = `${year}-${String(i+1).padStart(2,'0')}`;
       const payments = allPayments
-        .filter(p => p.reference === ref && p.status === 'paid' && valid.has(p.studentId));
+        .filter(p => p.reference === ref && p.status === 'paid' && counts(p));
       return payments.reduce((s, p) => s + Number(p.amount), 0);
     });
 
@@ -393,7 +397,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="payment-record">
           <span class="payment-record-ref">${utils.formatMonthYear(p.reference)}</span>
           <span class="payment-record-amount">${utils.formatCurrency(p.amount)}</span>
-          ${utils.statusBadge(p.status)}
+          ${paymentBadge(p)}
           <div class="payment-record-actions">${paymentActions(p)}</div>
         </div>`).join('');
 
@@ -461,7 +465,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <td>${utils.formatMonthYear(p.reference)}</td>
                 <td>${utils.formatCurrency(p.amount)}</td>
                 <td class="text-small text-muted">${p.dueDate ? utils.formatDate(p.dueDate) : '—'}</td>
-                <td>${utils.statusBadge(p.status)}</td>
+                <td>${paymentBadge(p)}</td>
                 <td class="text-small text-muted">${p.paidDate ? utils.formatDate(p.paidDate) : '—'}</td>
                 <td class="text-small text-muted">${utils.formatMethod(p.method)}</td>
                 <td>
@@ -526,6 +530,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ====== Modal Pagamento ====== */
+  /* Sugere valor, mês e vencimento; quem ainda não começou já vai para o mês de início */
+  function fillFromStudent(s) {
+    if (!s) return;
+    const start = (s.contractStart || '').slice(0, 7);
+    const month = start > currentMonth ? start : currentMonth;
+    if (s.monthlyFee) utils.setInputValue('paymentAmount', s.monthlyFee);
+    utils.setInputValue('paymentReference', month);
+    utils.setInputValue('paymentDueDate',   dueDateFor(s, month));
+  }
+
   function openPaymentForm(paymentId = null, preStudentId = null, preStatus = 'pending') {
     const form = document.getElementById('paymentForm');
     if (!form) return;
@@ -555,20 +569,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       utils.setInputValue('paymentReference', currentMonth);
       utils.setInputValue('paymentStatus',    preStatus);
       if (preStatus === 'paid') utils.setInputValue('paymentDate', utils.getCurrentDate());
-      if (preStudentId) {
-        const s = findStudent(preStudentId);
-        if (s?.monthlyFee) utils.setInputValue('paymentAmount', s.monthlyFee);
-        if (s) utils.setInputValue('paymentDueDate', dueDateFor(s, currentMonth));
-      }
+      if (preStudentId) fillFromStudent(findStudent(preStudentId));
     }
 
     // Autocompletar ao trocar aluno
     sel.addEventListener('change', () => {
       const sid = sel.value;
       if (!sid || payment) return;
-      const s = findStudent(sid);
-      if (s?.monthlyFee) utils.setInputValue('paymentAmount', s.monthlyFee);
-      if (s) utils.setInputValue('paymentDueDate', dueDateFor(s, currentMonth));
+      fillFromStudent(findStudent(sid));
     });
 
     modals.open('paymentModalOverlay');

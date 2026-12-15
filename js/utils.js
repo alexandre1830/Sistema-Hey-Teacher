@@ -168,6 +168,12 @@ HT.utils = (() => {
     return lessons;
   }
 
+  /* O pagamento só entra nas contas a partir do mês de início do aluno
+     (matrícula feita antes não conta; sem data de início, não há restrição) */
+  function countsInFinances(payment, student) {
+    return !!student && payment.reference >= (student.contractStart || '').slice(0, 7);
+  }
+
   /* ---------- Badge HTML ---------- */
   function statusBadge(status) {
     const label = formatStatus(status);
@@ -255,7 +261,7 @@ HT.utils = (() => {
     formatDate, formatMonthYear, parseMonthYear, addMonths, isOverdue,
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
     formatLevel, formatLevelShort, formatStatus, formatMethod, getInitials,
-    groupLessons,
+    groupLessons, countsInFinances,
     statusBadge, levelBadge, showToast,
     debounce, qs, qsa, setTextContent, setInputValue, getInputValue,
     show, hide, toggle,

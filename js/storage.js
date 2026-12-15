@@ -217,6 +217,29 @@ HT.storage = (() => {
     }
   }
 
+  /* Aluno com pagamentos e sem data de início: assume a data da primeira aula registrada.
+     Grava no banco e atualiza os objetos recebidos. */
+  async function fillMissingStartDates(students, payments) {
+    if (await _isTeacher()) return;
+    const sid     = await _schoolId();
+    const paying  = new Set(payments.map(p => p.studentId));
+    const missing = students.filter(s => !s.contractStart && paying.has(s.id));
+
+    await Promise.all(missing.map(async s => {
+      try {
+        const lessons = await getStudentAttendance(s.id);   // da mais recente para a mais antiga
+        if (!lessons.length) return;
+        s.contractStart = lessons[lessons.length - 1].date;
+        const { error } = await db.from('students')
+          .update({ contract_start: s.contractStart })
+          .eq('id', s.id).eq('user_id', sid).is('contract_start', null);
+        if (error) throw error;
+      } catch (err) {
+        console.error('Data de início não preenchida:', err);
+      }
+    }));
+  }
+
   async function deleteStudent(id) {
     const sid = await _schoolId();
     /* ON DELETE CASCADE no banco remove frequências e pagamentos vinculados */
@@ -658,7 +681,7 @@ HT.storage = (() => {
   function clearAll()  { /* no-op */ }
 
   return {
-    getStudents, getStudent, saveStudent, deleteStudent,
+    getStudents, getStudent, saveStudent, deleteStudent, fillMissingStartDates,
     getClasses,  getClass,  saveClass,  deleteClass,
     getAttendance, getStudentAttendance, saveAttendance, deleteAttendance,
     getPayments,   getStudentPayments,   savePayment,   deletePayment,
