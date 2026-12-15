@@ -608,6 +608,23 @@ HT.storage = (() => {
     if (error) throw error;
   }
 
+  /* ---------- Salário do próprio professor ----------
+     Ele não lê valores nem repasses direto: a função do banco devolve só os dele,
+     no formato que o cálculo (repasses.js) espera */
+  async function getMySalary() {
+    const { data, error } = await db.rpc('my_salary');
+    if (error) throw error;
+    if (!data) throw new Error('Conta sem salário a mostrar.');
+    return {
+      teachers:   [{ id: data.teacher_id, name: '' }],
+      students:   data.students.map(_toStudent),
+      classes:    data.classes.map(_toClass),
+      attendance: data.attendance.map(_toAttendance),
+      rates:      data.rates.map(_toTeacherRate),
+      payouts:    data.payouts.map(_toTeacherPayout),
+    };
+  }
+
   /* Convite, listagem com status e remoção rodam no servidor (Edge Function),
      pois exigem a chave de serviço do Supabase */
   async function manageTeachers(action, payload = {}) {
@@ -934,7 +951,7 @@ HT.storage = (() => {
     getContext, getTeachers, manageTeachers,
     getTeacherDetails, saveTeacherDetails,
     getTeacherRates,   saveTeacherRate,   deleteTeacherRate,
-    getTeacherPayouts, saveTeacherPayout, deleteTeacherPayout,
+    getTeacherPayouts, saveTeacherPayout, deleteTeacherPayout, getMySalary,
     getProgressCategories, saveProgressCategory, deleteProgressCategory,
     getProgressContents,   saveProgressContent,  deleteProgressContent,
     getStudentProgressRecords, getAllStudentProgress,

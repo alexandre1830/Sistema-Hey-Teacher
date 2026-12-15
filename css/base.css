@@ -263,6 +263,7 @@ h1,h2,h3,h4,h5,h6 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
    (auth.js define <html data-role>). Visual apenas: a segurança está no banco.
    -------------------------------------------------------------------------- */
 html:not([data-role="admin"]) [data-admin-only] { display: none !important; }
+html:not([data-role="teacher"]) [data-teacher-only] { display: none !important; }
 html:not([data-role="admin"]) body[data-admin-page] .main-wrapper { visibility: hidden; }
 
 /* Dashboard do professor: só 2 cards (Alunos e Frequência) — sem colunas vazias */
@@ -3225,6 +3226,16 @@ a.stat-card:hover {
 .payout-makeups:hover { text-decoration: underline; }
 
 .payment-record-list { display: flex; flex-direction: column; gap: 6px; }
+
+/* Finanças do professor: 3 cards em vez dos 4 do admin */
+@media (min-width: 480px)  { .finance-summary-section.salary-summary > :first-child { grid-column: 1 / -1; } }
+@media (min-width: 1024px) {
+  .finance-summary-section.salary-summary { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); }
+  .finance-summary-section.salary-summary > :first-child { grid-column: auto; }
+}
+.salary-note { margin: -8px 0 24px; max-width: 70ch; }
+.salary-payments { margin-top: 14px; max-width: 560px; }
+.salary-payments .payment-record { padding: 12px 14px; font-size: .875rem; background: var(--surface); border: 1px solid var(--gray-200); }
 
 /* Frequência: reposições em aberto */
 .att-makeup-note { margin-top: 4px; font-size: .75rem; color: var(--text-secondary); }

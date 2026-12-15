@@ -70,7 +70,7 @@ HT.auth = (() => {
 
     applyRole(role);
 
-    /* Páginas só do admin (Turmas, Finanças, Professores) */
+    /* Páginas só do admin (Turmas, Professores) */
     if (role !== 'admin' && document.body.hasAttribute('data-admin-page')) {
       window.location.replace(DASHBOARD_URL);
       return false;

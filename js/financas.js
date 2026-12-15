@@ -1,5 +1,6 @@
 /* ==========================================================================
    FINANCAS.JS — Gestão financeira (Supabase async)
+   O professor abre a mesma página, mas só vê o próprio salário (salario.js)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -14,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function findStudent(id) { return allStudents.find(s => s.id === id) || null; }
 
   /* ====== Estado ====== */
+  let isTeacher       = false;
   let currentMonth    = utils.getCurrentMonth();
   let viewMode        = 'cards';   // 'cards' | 'table'
   const PAGE_SIZE     = 15;
@@ -138,6 +140,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function setPeriod(month) {
     currentMonth = month;
     if (periodLabel) periodLabel.textContent = utils.formatMonthYear(month);
+    if (isTeacher) { HT.salario.render(month); return; }
     loadSummary();
     updateCharts();
     renderPayments();
@@ -722,6 +725,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ====== Init ====== */
+  isTeacher = (await storage.getContext()).role === 'teacher';
+  if (isTeacher) {
+    setPeriod(currentMonth);      // o mês aparece enquanto os dados carregam
+    await HT.salario.init();
+    setPeriod(currentMonth);
+    return;
+  }
+
   await load();
   setPeriod(currentMonth);
   initCharts();
