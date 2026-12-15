@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
      (sem início de contrato, conta a partir do mês de cadastro) */
   function isBillable(s, month) {
     if ((s.status || 'active') !== 'active' || !(Number(s.monthlyFee) > 0)) return false;
-    const start = (s.contractStart || s.createdAt || '').slice(0, 7);
+    const start = (s.contractStart || (s.createdAt ? utils.toLocalDate(s.createdAt) : '')).slice(0, 7);
     const end   = (s.contractEnd || '').slice(0, 7);
     if (start && month < start) return false;
     if (end   && month > end)   return false;

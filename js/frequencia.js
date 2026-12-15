@@ -731,7 +731,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const blob    = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url     = URL.createObjectURL(blob);
     const a       = document.createElement('a');
-    const month   = new Date().toISOString().slice(0, 7);
+    const month   = utils.getCurrentMonth();
     a.href        = url;
     a.download    = `frequencia_${month}.csv`;
     a.click();

@@ -45,7 +45,7 @@ HT.calendar = (() => {
         while (d.getDay() !== dayNum) d.setDate(d.getDate() + 1);
 
         while (d <= end) {
-          const dateStr  = d.toISOString().split('T')[0];
+          const dateStr  = HT.utils.toLocalDate(d);
           const [h, m]   = sched.time.split(':').map(Number);
           const startISO = `${dateStr}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00`;
           const endMin   = h * 60 + m + (sched.duration || 60);
@@ -83,7 +83,7 @@ HT.calendar = (() => {
           while (d.getDay() !== dayNum) d.setDate(d.getDate() + 1);
 
           while (d <= end) {
-            const dateStr  = d.toISOString().split('T')[0];
+            const dateStr  = HT.utils.toLocalDate(d);
             const [h, m]   = sched.time.split(':').map(Number);
             const startISO = `${dateStr}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00`;
             const endMin   = h * 60 + m + (sched.duration || 60);
@@ -178,7 +178,9 @@ HT.calendar = (() => {
   /* ---------- Próximas aulas (para o dashboard) ---------- */
   async function getUpcoming(limit = 8) {
     const events = await loadEvents();
-    const now    = new Date().toISOString();
+    /* Horário local, no mesmo formato de ev.start (YYYY-MM-DDTHH:MM:SS) */
+    const d      = new Date();
+    const now    = `${HT.utils.toLocalDate(d)}T${d.toTimeString().slice(0, 8)}`;
     return events
       .filter(ev => ev.start >= now)
       .sort((a, b) => a.start.localeCompare(b.start))

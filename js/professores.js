@@ -67,8 +67,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? '<span class="badge badge--pending">Convite pendente</span>'
         : '<span class="badge badge--active">Ativo</span>';
       const lastSeen = t.lastSignIn
-        ? `Último acesso: ${utils.formatDate(t.lastSignIn.slice(0, 10))}`
-        : `Convidado em ${t.invitedAt ? utils.formatDate(t.invitedAt.slice(0, 10)) : '—'}`;
+        ? `Último acesso: ${utils.formatDate(utils.toLocalDate(t.lastSignIn))}`
+        : `Convidado em ${t.invitedAt ? utils.formatDate(utils.toLocalDate(t.invitedAt)) : '—'}`;
 
       return `
         <div class="student-card" data-id="${t.id}">

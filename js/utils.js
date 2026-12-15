@@ -12,8 +12,16 @@ HT.utils = (() => {
   }
 
   /* ---------- Datas ---------- */
+  /* Data no fuso do usuário (YYYY-MM-DD). Não usar toISOString() para isso: ele
+     converte para UTC e, no Brasil, vira o dia seguinte a partir das 21h.
+     Aceita Date ou timestamp do banco (ex.: created_at) */
+  function toLocalDate(value) {
+    const d = new Date(value);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   function getCurrentDate() {
-    return new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    return toLocalDate(new Date());
   }
 
   function getCurrentMonth() {
@@ -225,7 +233,7 @@ HT.utils = (() => {
 
   /* ---------- Exportar ---------- */
   return {
-    generateId, getCurrentDate, getCurrentMonth,
+    generateId, toLocalDate, getCurrentDate, getCurrentMonth,
     formatDate, formatMonthYear, parseMonthYear, addMonths, isOverdue,
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
     formatLevel, formatLevelShort, formatStatus, formatMethod, getInitials,
