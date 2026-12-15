@@ -950,3 +950,13 @@
   .prog-view-tab i { display: none; }
 
 }
+
+/* Frequência no perfil do aluno: cabe na tela, com a observação inteira sem rolar para o lado */
+@media (max-width: 767px) {
+  #tabAttendance .data-table { min-width: 0; }
+  #tabAttendance .data-table th,
+  #tabAttendance .data-table td { padding: 10px 6px; vertical-align: top; }
+  #tabAttendance .data-table th { letter-spacing: 0; }
+  #tabAttendance .data-table td { overflow-wrap: anywhere; }
+  #tabAttendance .data-table td:first-child { white-space: nowrap; font-size: .8125rem; }
+}

@@ -429,11 +429,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    tbody.innerHTML = records.slice(0, 20).map(r => `
+    /* Histórico completo, sem limite: a janela rola */
+    tbody.innerHTML = records.map(r => `
       <tr>
         <td>${utils.formatDate(r.date)}</td>
         <td>${utils.statusBadge(r.status)}</td>
-        <td class="text-muted text-small">${r.lessonContent || r.notes || '—'}</td>
+        <td class="text-muted text-small">${[r.lessonContent, r.notes].filter(Boolean).map(utils.escapeHtml).join('<br>') || '—'}</td>
       </tr>`).join('');
   }
 
