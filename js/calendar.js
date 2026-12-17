@@ -34,13 +34,13 @@ HT.calendar = (() => {
   }
 
   /* ---------- Gerar eventos recorrentes (síncrono, dados já carregados) ---------- */
-  function buildEvents(students, classes) {
+  function buildEvents(students, classes, range) {
     const events = [];
     const today  = new Date();
 
-    // Janela: 3 meses atrás → 3 meses à frente
-    const start = new Date(today.getFullYear(), today.getMonth() - 3, 1);
-    const end   = new Date(today.getFullYear(), today.getMonth() + 4, 0);
+    // Janela: a pedida (datas com início e fim incluídos) ou 3 meses atrás → 3 meses à frente
+    const start = range?.start || new Date(today.getFullYear(), today.getMonth() - 3, 1);
+    const end   = range?.end   || new Date(today.getFullYear(), today.getMonth() + 4, 0);
 
     /* Aulas de turmas */
     classes.forEach(cls => {

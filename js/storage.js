@@ -625,6 +625,46 @@ HT.storage = (() => {
     };
   }
 
+  /* ---------- Disponibilidade ----------
+     Cada um altera só os próprios horários; o admin também lê os dos professores */
+  async function getAvailability(teacherId) {
+    const sid = await _schoolId();
+    const { data, error } = await db.from('teacher_availability')
+      .select('*').eq('user_id', sid).eq('teacher_id', teacherId).order('start_time');
+    if (error) throw error;
+    return data.map(r => ({
+      id:      r.id,
+      status:  r.status,              // 'free' | 'busy'
+      weekday: r.weekday ?? null,     // toda semana (0 = domingo)...
+      date:    r.date    || null,     // ...ou só neste dia
+      start:   r.start_time.slice(0, 5),
+      end:     r.end_time.slice(0, 5),
+    }));
+  }
+
+  async function addAvailability(blocks) {
+    const { uid } = await getContext();
+    const sid = await _schoolId();
+    const { error } = await db.from('teacher_availability').insert(blocks.map(b => ({
+      user_id: sid, teacher_id: uid, status: b.status, weekday: b.weekday, date: b.date,
+      start_time: b.start, end_time: b.end,
+    })));
+    if (error) throw error;
+  }
+
+  async function updateAvailability({ id, status, start, end }) {
+    const { uid } = await getContext();
+    const { error } = await db.from('teacher_availability')
+      .update({ status, start_time: start, end_time: end }).eq('id', id).eq('teacher_id', uid);
+    if (error) throw error;
+  }
+
+  async function deleteAvailability(id) {
+    const { uid } = await getContext();
+    const { error } = await db.from('teacher_availability').delete().eq('id', id).eq('teacher_id', uid);
+    if (error) throw error;
+  }
+
   /* Convite, listagem com status e remoção rodam no servidor (Edge Function),
      pois exigem a chave de serviço do Supabase */
   async function manageTeachers(action, payload = {}) {
@@ -952,6 +992,7 @@ HT.storage = (() => {
     getTeacherDetails, saveTeacherDetails,
     getTeacherRates,   saveTeacherRate,   deleteTeacherRate,
     getTeacherPayouts, saveTeacherPayout, deleteTeacherPayout, getMySalary,
+    getAvailability, addAvailability, updateAvailability, deleteAvailability,
     getProgressCategories, saveProgressCategory, deleteProgressCategory,
     getProgressContents,   saveProgressContent,  deleteProgressContent,
     getStudentProgressRecords, getAllStudentProgress,

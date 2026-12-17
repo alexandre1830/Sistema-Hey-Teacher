@@ -3249,3 +3249,45 @@ a.stat-card:hover {
 .teacher-card-email { overflow-wrap: anywhere; }
 .teacher-card .student-card-footer { flex-wrap: nowrap; gap: 4px; }
 .teacher-card .mat-menu-btn { margin-right: -8px; }
+
+/* Disponibilidade */
+.avail-teacher { display: flex; align-items: center; gap: 10px; }
+.avail-teacher .form-label { margin: 0; white-space: nowrap; }
+.avail-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--text-secondary); }
+.avail-legend li { display: flex; align-items: center; gap: 7px; }
+.avail-legend strong { color: var(--text-primary); }
+.avail-key { width: 16px; height: 16px; border-radius: 5px; }
+.avail-views { grid-template-columns: 1fr 1fr; }
+.avail-hint { margin-top: 10px; }
+.avail-calendar { min-height: 480px; }
+
+.avail-key--lesson { background: var(--fill-brand); }
+.avail-key--free,
+.avail-event--free { background: var(--color-success-surface) !important; box-shadow: inset 3px 0 0 var(--color-success) !important; }
+.avail-key--busy,
+.avail-event--busy { background: repeating-linear-gradient(135deg, var(--gray-200) 0 5px, var(--gray-100) 5px 10px) !important; box-shadow: inset 3px 0 0 var(--gray-500) !important; }
+.avail-event--free .fc-event-main { color: var(--color-success); padding-left: 6px; }
+.avail-event--busy .fc-event-main { color: var(--gray-800); padding-left: 6px; }
+.avail-event--own { cursor: pointer; }
+.avail-calendar--own .fc-timegrid-slot-lane { cursor: cell; }
+
+.avail-form .radio-label { position: relative; }
+.avail-form .radio-input { display: block; position: absolute; opacity: 0; pointer-events: none; }
+.avail-form .radio-label:has(:focus-visible) { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+.avail-form .radio-group { flex-direction: row; }
+.avail-days { gap: 6px; }
+.avail-days .radio-label { padding: 8px 11px; }
+#availabilityRepeat { display: flex; flex-direction: column; gap: 20px; }
+#availabilityRepeat[hidden] { display: none; }
+.avail-delete { margin-right: auto; }
+.avail-delete[hidden],
+#addAvailabilityBtn[hidden] { display: none; }
+
+@media (max-width: 767px) {
+  .avail-teacher { width: 100%; }
+  .avail-teacher .form-select { flex: 1; min-width: 0; }
+  /* Semana no celular: as colunas mantêm uma largura legível e rolam para o lado */
+  .avail-calendar .fc-view-harness { overflow-x: auto; }
+  .avail-calendar .fc-timeGridWeek-view { min-width: 700px; }
+  .avail-form .avail-times { grid-template-columns: 1fr 1fr; }
+}
