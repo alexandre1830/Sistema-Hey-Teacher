@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
         <div class="form-group">
           <label class="form-label">Duração (min)</label>
-          <input type="number" class="form-input sch-dur" placeholder="60"
+          <input type="number" class="form-input sch-dur" placeholder="50"
                  min="15" max="240" step="15" value="${sc.duration || ''}" />
         </div>
         <button type="button" class="btn-remove-schedule" aria-label="Remover horário">
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     sel.disabled = !!clsId;
     if (hint) hint.textContent = clsId
       ? `Definido pela turma: ${allTeachers.find(t => t.id === findClass(clsId)?.teacherId)?.name || 'sem professor'}.`
-      : 'Professor responsável pela aula individual.';
+      : '';
   }
 
   document.getElementById('studentClass')?.addEventListener('change', syncTeacherField);
