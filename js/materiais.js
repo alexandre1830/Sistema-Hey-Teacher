@@ -226,8 +226,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('previewActions').innerHTML = actionLink(material.link, 'fa-arrow-up-right-from-square',
         canva ? 'Abrir no Canva' : 'Abrir link', 'primary');
       if (embed) showFrame(embed, material.title);
-      else frameMessage('fa-display', 'Este link abre em outra aba',
-        canva && isAdmin ? 'Para ver aqui dentro, use o link público de visualização do Canva (termina em /view).' : '');
+      else frameMessage('fa-display', 'Este link abre em outra aba','');
       return;
     }
 
