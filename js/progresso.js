@@ -516,6 +516,58 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>`;
     }).join('');
+
+    enableDrag(list);
+  }
+
+  /* Admin: arrastar um conteúdo muda a ordem dentro da categoria.
+     No toque é preciso segurar um instante, para não atrapalhar a rolagem */
+  let sortables = [];
+
+  function enableDrag(list) {
+    sortables.forEach(s => s.destroy());
+    sortables = [];
+    if (document.documentElement.dataset.role !== 'admin' || typeof Sortable === 'undefined') return;
+    sortables = [...list.querySelectorAll('.curriculum-items')].map(el => Sortable.create(el, {
+      draggable: '.curriculum-item',
+      filter: '.mat-menu-btn',
+      preventOnFilter: false,
+      animation: 150,
+      delay: 250,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 5,
+      forceFallback: true,        // mesmo comportamento no mouse e no toque
+      fallbackOnBody: true,       // a categoria corta o que sai dela
+      fallbackTolerance: 4,       // clique com pequeno tremor não é arrasto
+      ghostClass: 'curriculum-item--ghost',
+      fallbackClass: 'curriculum-item--dragging',
+      onEnd: ({ oldIndex, newIndex }) => {
+        if (oldIndex === newIndex) return;
+        saveItemOrder([...el.querySelectorAll('.curriculum-item')].map(x => x.dataset.itemId));
+      },
+    }));
+  }
+
+  /* Aplica a nova ordem na hora e grava só o que mudou de posição.
+     Uma gravação por vez: dois arrastos seguidos não se atropelam */
+  let savingOrder = Promise.resolve();
+
+  function saveItemOrder(ids) {
+    const changed = ids.map((id, position) => ({ item: findContent(id), position }))
+      .filter(({ item, position }) => item.position !== position)
+      .map(({ item, position }) => ({ ...Object.assign(item, { position }) }));
+    allContents.sort((a, b) => a.position - b.position);
+
+    savingOrder = savingOrder
+      .then(() => Promise.all(changed.map(storage.saveProgressContent)))
+      .catch(async (err) => {
+        console.error(err);
+        utils.showToast('Não foi possível salvar a nova ordem. Verifique a conexão e tente de novo.', 'error');
+        allContents = await storage.getProgressContents();
+        renderCurriculum();
+      })
+      .catch(console.error);
+    return savingOrder;
   }
 
   document.getElementById('curriculumList')?.addEventListener('click', (e) => {
@@ -552,13 +604,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     focusMenu(`[data-cat-id="${id}"]`);
   }
 
-  async function moveItem(id, catId, dir) {
-    const items = allContents.filter(c => c.categoryId === catId);
-    const idx   = items.findIndex(c => c.id === id);
-    if (idx + dir < 0 || idx + dir >= items.length) return;
-    [items[idx], items[idx + dir]] = [items[idx + dir], items[idx]];
-    await Promise.all(items.map((c, i) => storage.saveProgressContent({ ...c, position: i })));
-    allContents = await storage.getProgressContents();
+  function moveItem(id, catId, dir) {
+    const ids = allContents.filter(c => c.categoryId === catId).map(c => c.id);
+    const idx = ids.indexOf(id);
+    if (idx + dir < 0 || idx + dir >= ids.length) return;
+    [ids[idx], ids[idx + dir]] = [ids[idx + dir], ids[idx]];
+    saveItemOrder(ids);
     renderCurriculum();
     focusMenu(`[data-item-id="${id}"]`);
   }

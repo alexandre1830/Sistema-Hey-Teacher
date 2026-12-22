@@ -724,6 +724,19 @@
 
 .curriculum-item:last-child { border-bottom: none; }
 
+/* Arrastar para mudar a ordem (só o admin) */
+html[data-role="admin"] .curriculum-item { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.curriculum-item--ghost { background: var(--color-primary-surface); }
+.curriculum-item--ghost > * { opacity: .35; }
+.curriculum-item.curriculum-item--dragging {
+  background: var(--surface);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  cursor: grabbing;
+  opacity: 1 !important;
+}
+
 .curriculum-item-text { flex: 1; min-width: 0; }
 
 .curriculum-item-title {
