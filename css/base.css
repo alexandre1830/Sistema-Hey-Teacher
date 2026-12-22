@@ -268,7 +268,7 @@ html:not([data-role="admin"]) body[data-admin-page] .main-wrapper { visibility: 
 
 /* Dashboard do professor: só 2 cards (Alunos e Frequência) — sem colunas vazias */
 @media (min-width: 640px) {
-  html[data-role="teacher"] .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  html[data-role="teacher"] .stats-grid:not(.stats-grid--4) { grid-template-columns: repeat(2, 1fr); }
 }
 
 .login-options {
