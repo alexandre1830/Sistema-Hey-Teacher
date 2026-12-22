@@ -489,76 +489,57 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    list.innerHTML = allCategories.map((cat, ci) => {
+    list.innerHTML = allCategories.map(cat => {
       const items = allContents.filter(c => c.categoryId === cat.id);
       return `
         <div class="curriculum-category" data-cat-id="${cat.id}">
           <div class="curriculum-cat-header">
-            <div class="curriculum-cat-reorder" data-admin-only>
-              <button class="curriculum-reorder-btn" data-action="cat-up" data-id="${cat.id}" ${ci === 0 ? 'disabled' : ''} title="Mover para cima" type="button">
-                <i class="fa-solid fa-chevron-up"></i>
-              </button>
-              <button class="curriculum-reorder-btn" data-action="cat-down" data-id="${cat.id}" ${ci === allCategories.length-1 ? 'disabled' : ''} title="Mover para baixo" type="button">
-                <i class="fa-solid fa-chevron-down"></i>
-              </button>
-            </div>
             <strong class="curriculum-cat-name">${cat.name}</strong>
             <span class="curriculum-count">${items.length} item${items.length !== 1 ? 's' : ''}</span>
             <div class="curriculum-cat-actions" data-admin-only>
-              <button class="action-btn action-btn--edit" data-action="edit-cat" data-id="${cat.id}" title="Editar categoria" type="button">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button class="action-btn action-btn--delete" data-action="delete-cat" data-id="${cat.id}" title="Excluir categoria" type="button">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-              <button class="btn btn--ghost btn--sm" data-action="add-item" data-cat-id="${cat.id}" type="button">
+              <button class="btn btn--ghost btn--sm" data-action="add-item" type="button">
                 <i class="fa-solid fa-plus"></i> Item
               </button>
+              ${HT.menu.button(cat.name)}
             </div>
           </div>
           <div class="curriculum-items">
-            ${items.length ? items.map((item, ii) => `
+            ${items.length ? items.map(item => `
               <div class="curriculum-item" data-item-id="${item.id}">
-                <div class="curriculum-item-reorder" data-admin-only>
-                  <button class="curriculum-reorder-btn" data-action="item-up" data-id="${item.id}" data-cat-id="${cat.id}" ${ii === 0 ? 'disabled' : ''} type="button"><i class="fa-solid fa-chevron-up"></i></button>
-                  <button class="curriculum-reorder-btn" data-action="item-down" data-id="${item.id}" data-cat-id="${cat.id}" ${ii === items.length-1 ? 'disabled' : ''} type="button"><i class="fa-solid fa-chevron-down"></i></button>
-                </div>
                 <div class="curriculum-item-text">
                   <span class="curriculum-item-title">${item.title}</span>
                   ${item.description ? `<span class="curriculum-item-desc">${item.description}</span>` : ''}
                 </div>
-                <div class="curriculum-item-actions" data-admin-only>
-                  <button class="action-btn action-btn--edit" data-action="edit-item" data-id="${item.id}" data-cat-id="${cat.id}" type="button"><i class="fa-solid fa-pen-to-square"></i></button>
-                  <button class="action-btn action-btn--delete" data-action="delete-item" data-id="${item.id}" type="button"><i class="fa-solid fa-trash"></i></button>
-                </div>
+                <div data-admin-only>${HT.menu.button(item.title)}</div>
               </div>`).join('')
             : `<div class="curriculum-empty"><i class="fa-solid fa-inbox"></i> Nenhum item. Clique em "+ Item" para adicionar.</div>`}
           </div>
         </div>`;
     }).join('');
-
-    list.querySelectorAll('[data-action]').forEach(btn => {
-      btn.addEventListener('click', handleCurriculumAction);
-    });
   }
 
-  async function handleCurriculumAction(e) {
-    const btn    = e.currentTarget;
-    const action = btn.dataset.action;
-    const id     = btn.dataset.id;
-    const catId  = btn.dataset.catId;
+  document.getElementById('curriculumList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const catId = btn.closest('.curriculum-category').dataset.catId;
+    if (btn.dataset.action === 'add-item') { openContentModal(catId); return; }
 
-    switch (action) {
-      case 'cat-up':   await moveCat(id, -1); break;
-      case 'cat-down': await moveCat(id, +1); break;
-      case 'item-up':  await moveItem(id, catId, -1); break;
-      case 'item-down':await moveItem(id, catId, +1); break;
-      case 'edit-cat': openCategoryModal(findCategory(id)); break;
-      case 'delete-cat': confirmDeleteCat(id); break;
-      case 'edit-item':  openContentModal(catId, findContent(id)); break;
-      case 'delete-item':confirmDeleteItem(id); break;
-      case 'add-item':   openContentModal(catId); break;
-    }
+    /* Três pontos: do conteúdo ou da categoria. "Mover" só aparece se houver para onde */
+    const id   = btn.closest('.curriculum-item')?.dataset.itemId;
+    const list = id ? allContents.filter(c => c.categoryId === catId) : allCategories;
+    const idx  = list.findIndex(x => x.id === (id || catId));
+    const move = dir => (id ? moveItem(id, catId, dir) : moveCat(catId, dir));
+    HT.menu.toggle(btn, {
+      ...(idx > 0               ? { up:   () => move(-1) } : {}),
+      ...(idx < list.length - 1 ? { down: () => move(+1) } : {}),
+      edit:   () => (id ? openContentModal(catId, findContent(id)) : openCategoryModal(findCategory(catId))),
+      delete: () => (id ? confirmDeleteItem(id) : confirmDeleteCat(catId)),
+    });
+  });
+
+  /* A lista é refeita ao mover: devolve o foco ao menu do que foi movido */
+  function focusMenu(selector) {
+    document.querySelector(`${selector} .mat-menu-btn`)?.focus();
   }
 
   async function moveCat(id, dir) {
@@ -568,6 +549,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Promise.all(allCategories.map((c, i) => storage.saveProgressCategory({ ...c, position: i })));
     allCategories = await storage.getProgressCategories();
     renderCurriculum();
+    focusMenu(`[data-cat-id="${id}"]`);
   }
 
   async function moveItem(id, catId, dir) {
@@ -578,6 +560,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Promise.all(items.map((c, i) => storage.saveProgressContent({ ...c, position: i })));
     allContents = await storage.getProgressContents();
     renderCurriculum();
+    focusMenu(`[data-item-id="${id}"]`);
   }
 
   /* --- CRUD Categoria --- */

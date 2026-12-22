@@ -131,6 +131,14 @@
     </main>
   </div>
 
+  <!-- ===== Menu de três pontos (categorias e conteúdos) ===== -->
+  <div class="mat-menu" id="itemMenu" popover>
+    <button type="button" data-action="up"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Mover para cima</button>
+    <button type="button" data-action="down"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Mover para baixo</button>
+    <button type="button" data-action="edit"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar</button>
+    <button type="button" class="mat-menu-danger" data-action="delete"><i class="fa-solid fa-trash" aria-hidden="true"></i> Excluir</button>
+  </div>
+
   <!-- ===== MODAL: Progresso do Aluno ===== -->
   <div class="modal-overlay modal-overlay--large" id="studentProgressOverlay" aria-hidden="true">
     <div class="modal modal--large" id="studentProgressModal" role="dialog" aria-modal="true" aria-labelledby="studentProgressTitle">
@@ -277,6 +285,7 @@
   <script src="../js/sidebar.js" defer></script>
   <script src="../js/modals.js" defer></script>
   <script src="../js/profile.js" defer></script>
+  <script src="../js/menu.js" defer></script>
   <script src="../js/progresso.js" defer></script>
 </body>
 </html>
