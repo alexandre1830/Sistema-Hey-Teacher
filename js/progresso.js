@@ -43,6 +43,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       .sort((a, b) => b.date.localeCompare(a.date))[0] || null;
   }
 
+  /* Só conta os conteúdos do nível atual do aluno */
+  function getLevelProgress(s) {
+    return utils.levelProgress(s.level, allCategories, allContents, id => getLatestProgress(s.id, id));
+  }
+
   function getRecentDone(studentId, n = 3) {
     const seen = new Set();
     return allProgress
@@ -115,10 +120,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const recent       = getRecentDone(s.id);
     const levelShort   = utils.formatLevelShort(s.level);
     const cls          = s.classId ? findClass(s.classId) : null;
-    const studentProgs = allProgress.filter(p => p.studentId === s.id);
-    const doneIds      = new Set(studentProgs.filter(p => p.status === 'realizado').map(p => p.contentId));
-    const totalContents = allContents.length;
-    const pct = totalContents ? Math.round((doneIds.size / totalContents) * 100) : 0;
+    const prog         = getLevelProgress(s);
     const isInactive = (s.status || 'active') === 'inactive';
 
     const recentHtml = recent.length
@@ -143,11 +145,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <i class="fa-solid fa-chevron-right prog-card-arrow"></i>
         </div>
-        ${totalContents > 0 ? `
+        ${allContents.length ? `
         <div class="prog-bar-wrap">
-          <div class="prog-bar-fill" style="width:${pct}%"></div>
+          <div class="prog-bar-fill" style="width:${prog.pct}%"></div>
         </div>
-        <div class="prog-bar-label">${doneIds.size} de ${totalContents} realizados · ${pct}%</div>
+        <div class="prog-bar-label">${prog.label}</div>
         ` : ''}
         <div class="prog-card-body">
           <div class="prog-card-topics-label">Últimas aulas:</div>
@@ -209,12 +211,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    /* ---- Dados gerais ---- */
-    const doneTotal = new Set(
-      allProgress.filter(p => p.studentId === studentId && p.status === 'realizado').map(p => p.contentId)
-    ).size;
-    const totalCont = allContents.length;
-    const pctTotal  = totalCont ? Math.round((doneTotal / totalCont) * 100) : 0;
+    /* ---- Resumo do nível atual do aluno ---- */
+    const prog = getLevelProgress(findStudent(studentId));
 
     /* ---- Categorias com itens ---- */
     const activeCats = allCategories.filter(cat => allContents.some(c => c.categoryId === cat.id));
@@ -290,11 +288,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="prog-modal-summary">
         <div class="prog-modal-summary-bar">
           <div class="prog-bar-wrap" style="flex:1">
-            <div class="prog-bar-fill" style="width:${pctTotal}%"></div>
+            <div class="prog-bar-fill" style="width:${prog.pct}%"></div>
           </div>
-          <span class="prog-modal-summary-pct">${pctTotal}%</span>
+          <span class="prog-modal-summary-pct">${prog.total ? `${prog.pct}%` : '—'}</span>
         </div>
-        <span class="prog-modal-summary-label">${doneTotal} de ${totalCont} conteúdos realizados no total</span>
+        <span class="prog-modal-summary-label">${prog.total ? `${prog.done} de ${prog.total} conteúdos realizados no nível ${prog.code}` : prog.label}</span>
       </div>
 
       <div class="prog-modal-tabs-wrap">

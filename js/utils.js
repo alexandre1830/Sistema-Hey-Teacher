@@ -122,6 +122,24 @@ HT.utils = (() => {
   function formatLevel(level) { return LEVELS[level] || level || '—'; }
   function formatLevelShort(level) { return LEVELS_SHORT[level] || ''; }
 
+  /* Progresso do aluno só no nível atual dele. Uma categoria do currículo é do
+     nível quando o nome começa com o código ("A2", "A2 — Elementary").
+     getLatest(contentId) devolve o registro mais recente daquele conteúdo.
+     label já vem pronto para os níveis que ainda não têm conteúdos. */
+  function levelProgress(level, categories, contents, getLatest) {
+    const code  = formatLevelShort(level);
+    const ids   = new Set(categories
+      .filter(c => code && c.name.trim().toUpperCase().startsWith(code)).map(c => c.id));
+    const items = contents.filter(c => ids.has(c.categoryId));
+    const total = items.length;
+    const done  = items.filter(i => getLatest(i.id)?.status === 'realizado').length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+    const label = total ? `${done} de ${total} realizados · ${pct}%`
+      : code ? `Nível ${code} ainda sem conteúdos no currículo`
+      : 'Aluno sem nível definido';
+    return { code, done, total, pct, label };
+  }
+
   const STATUSES = {
     present:   'Presente',
     absent:    'Ausente',
@@ -275,7 +293,7 @@ HT.utils = (() => {
     generateId, toLocalDate, getCurrentDate, getCurrentMonth,
     formatDate, formatMonthYear, parseMonthYear, addMonths, isOverdue,
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
-    formatLevel, formatLevelShort, formatStatus, formatMethod, getInitials,
+    formatLevel, formatLevelShort, levelProgress, formatStatus, formatMethod, getInitials,
     groupLessons, openMakeups, countsInFinances,
     escapeHtml, statusBadge, levelBadge, showToast,
     debounce, qs, qsa, setTextContent, setInputValue, getInputValue,

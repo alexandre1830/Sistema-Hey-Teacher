@@ -497,13 +497,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       const STATUS_LABEL = { realizado: 'Realizado', dispensado: 'Dispensado', nao_realizado: 'Não Realizado' };
       const STATUS_COLOR = { realizado: 'var(--color-success)', dispensado: 'var(--color-info)', nao_realizado: 'var(--color-danger)' };
 
-      const doneIds   = new Set(records.filter(r => r.status === 'realizado').map(r => r.contentId));
-      const totalCont = contents.length;
-      const pct       = totalCont ? Math.round((doneIds.size / totalCont) * 100) : 0;
+      /* Só conta os conteúdos do nível atual do aluno */
+      const prog = utils.levelProgress(findStudent(studentId)?.level, categories, contents, getLatest);
 
       let html = `
-        <div class="prog-bar-wrap" style="margin: 16px 0 6px 0"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
-        <div class="prog-bar-label" style="margin-bottom:14px">${doneIds.size} de ${totalCont} realizados · ${pct}%</div>`;
+        <div class="prog-bar-wrap" style="margin: 16px 0 6px 0"><div class="prog-bar-fill" style="width:${prog.pct}%"></div></div>
+        <div class="prog-bar-label" style="margin-bottom:14px">${prog.label}</div>`;
 
       categories.forEach(cat => {
         const items = contents.filter(c => c.categoryId === cat.id);
