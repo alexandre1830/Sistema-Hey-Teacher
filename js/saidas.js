@@ -167,15 +167,33 @@ HT.saidas = (() => {
     return `${type} · ${status}${l.records[0].makeupFor ? ' · Reposição' : ''}`;
   }
 
-  function lessonRow(l) {
-    const name = l.classId
+  function lessonName(l) {
+    return l.classId
       ? data.classes.find(c => c.id === l.classId)?.name    || 'Turma excluída'
       : data.students.find(s => s.id === l.studentId)?.name || 'Aluno removido';
+  }
+
+  /* Quantas aulas de cada aluno ou turma, de quem tem mais para quem tem menos */
+  function lessonsSummary(lessons) {
+    const groups = new Map();
+    lessons.forEach(l => {
+      const key = l.classId || l.studentId;
+      const g   = groups.get(key) || { name: lessonName(l), count: 0 };
+      g.count++;
+      groups.set(key, g);
+    });
+    return [...groups.values()]
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
+      .map(g => `<li><strong>${utils.escapeHtml(g.name)}</strong> ${lessonsText(g.count)}</li>`)
+      .join('');
+  }
+
+  function lessonRow(l) {
     const weekday = new Date(`${l.date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
     return `
       <li class="lesson-row">
         <span class="lesson-row-date"><strong>${l.date.slice(8)}/${l.date.slice(5, 7)}</strong><small>${weekday}</small></span>
-        <span class="lesson-row-info"><strong>${utils.escapeHtml(name)}</strong><small>${lessonNote(l)}</small></span>
+        <span class="lesson-row-info"><strong>${utils.escapeHtml(lessonName(l))}</strong><small>${lessonNote(l)}</small></span>
         <span class="lesson-row-value">${money(l.value)}</span>
       </li>`;
   }
@@ -184,6 +202,7 @@ HT.saidas = (() => {
     const { lessons, count, value } = t[kind];
     el('lessonsModalTitle').textContent    = kind === 'done' ? 'Aulas dadas' : 'Aulas agendadas';
     el('lessonsModalSubtitle').textContent = `${t.name} · ${utils.formatMonthYear(month)}`;
+    el('lessonsSummary').innerHTML         = lessonsSummary(lessons);
     el('lessonsList').innerHTML            = lessons.map(lessonRow).join('');
     el('lessonsModalCount').textContent    = lessonsText(count);
     el('lessonsModalTotal').textContent    = money(value);

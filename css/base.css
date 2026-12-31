@@ -3230,6 +3230,9 @@ a.stat-card:hover {
 .payout-makeups:hover { text-decoration: underline; }
 
 /* Detalhamento das aulas do repasse */
+.lesson-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lesson-summary li { padding: 6px 12px; font-size: .8125rem; color: var(--text-secondary); background: var(--gray-100); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.lesson-summary strong { margin-right: 4px; color: var(--text-primary); }
 .lesson-list { margin: 0; padding: 0; list-style: none; }
 .lesson-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-size: .875rem; }
 .lesson-row + .lesson-row { border-top: 1px solid var(--gray-200); }
