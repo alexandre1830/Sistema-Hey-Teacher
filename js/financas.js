@@ -5,7 +5,8 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
 
-  const { utils, storage, modals } = HT;
+  const { utils, storage, modals, anexo } = HT;
+  const paymentPdf = anexo.create('paymentPdf');
   const { lastDayOfMonth, dueDateFor } = utils;
 
   /* ====== Cache local ====== */
@@ -376,7 +377,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <button class="action-btn action-btn--pay" data-student-id="${p.studentId}" title="Registrar pagamento">
           <i class="fa-solid fa-circle-check"></i></button>`;
     }
-    return `
+    return `${anexo.button(p)}
       <button class="action-btn action-btn--edit" data-id="${p.id}" title="Editar">
         <i class="fa-solid fa-pen-to-square"></i></button>
       <button class="action-btn action-btn--delete" data-id="${p.id}" title="Excluir">
@@ -384,6 +385,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function bindPaymentActions(container) {
+    container.querySelectorAll('.action-btn--file').forEach(btn =>
+      btn.addEventListener('click', () => anexo.open(allPayments.find(p => p.id === btn.dataset.id))));
     container.querySelectorAll('.action-btn--edit').forEach(btn =>
       btn.addEventListener('click', () => openPaymentForm(btn.dataset.id)));
     container.querySelectorAll('.action-btn--delete').forEach(btn =>
@@ -609,6 +612,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (preStudentId) fillFromStudent(findStudent(preStudentId));
     }
 
+    paymentPdf.set(payment);
+
     // Autocompletar ao trocar aluno
     sel.addEventListener('change', () => {
       const sid = sel.value;
@@ -646,8 +651,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const status   = document.getElementById('paymentStatus').value === 'paid' ? 'paid' : 'pending';
     const paidDate = document.getElementById('paymentDate').value || null;
 
-    const saveBtn = document.getElementById('paymentModalSave');
-    if (saveBtn) saveBtn.classList.add('is-loading');
+    /* Travado enquanto envia o PDF e grava: sem registro em dobro */
+    const saveBtn = document.getElementById('savePaymentBtn');
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
+    saveBtn.classList.add('is-loading');
 
     try {
       await storage.savePayment({
@@ -660,6 +668,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         paidDate:  status === 'paid' ? (paidDate || utils.getCurrentDate()) : paidDate,
         method,
         notes:     document.getElementById('paymentNotes').value || '',
+        ...paymentPdf.value(),
       });
 
       modals.close('paymentModalOverlay');
@@ -672,7 +681,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       utils.showToast('Erro ao salvar pagamento. Tente novamente.', 'error');
       console.error(err);
     } finally {
-      if (saveBtn) saveBtn.classList.remove('is-loading');
+      saveBtn.disabled = false;
+      saveBtn.classList.remove('is-loading');
     }
   });
 
@@ -684,7 +694,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function confirmDelete(id) {
-    askDelete('Tem certeza que deseja excluir este pagamento?', async () => {
+    const hasPdf = allPayments.find(p => p.id === id)?.filePath;
+    askDelete(`Tem certeza que deseja excluir este pagamento?${hasPdf ? ' A nota fiscal anexada também será apagada.' : ''}`, async () => {
       await storage.deletePayment(id);
       utils.showToast('Pagamento excluído.', 'warning');
       allPayments = await storage.getPayments();

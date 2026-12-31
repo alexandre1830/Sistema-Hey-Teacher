@@ -8,7 +8,7 @@ window.HT = window.HT || {};
 
 HT.alunoEdicao = (() => {
 
-  const { utils, storage, modals } = HT;
+  const { utils, storage, modals, anexo } = HT;
   const el      = id => document.getElementById(id);
   const checked = (form, name) => document.querySelector(`#${form} input[name="${name}"]:checked`)?.value || '';
   const check   = (form, name, value) => {
@@ -17,6 +17,7 @@ HT.alunoEdicao = (() => {
 
   let lesson   = null;   // { student, record, onSaved }
   let payment  = null;   // { student, record, onSaved }
+  let payPdf   = null;   // campo do PDF anexado
   let progress = null;   // { student, content, records, onSaved }
 
   /* Grava com o botão travado (sem envio duplo), fecha a janela e atualiza a aba */
@@ -138,6 +139,7 @@ HT.alunoEdicao = (() => {
     el('payNotes').value     = record?.notes || '';
     check('payForm', 'payMethod', record?.method);
     el('payDelete').hidden   = !record;
+    payPdf.set(record);
     syncPaidFields();
     modals.open('payModalOverlay');
   }
@@ -159,12 +161,13 @@ HT.alunoEdicao = (() => {
         paidDate: paid ? el('payDate').value || utils.getCurrentDate() : null,
         method:   checked('payForm', 'payMethod'),
         notes:    el('payNotes').value,
+        ...payPdf.value(),
       }), onSaved);
   }
 
   function deletePayment() {
     const { student, record, onSaved } = payment;
-    askDelete(`Excluir o pagamento de ${student.name} referente a ${utils.formatMonthYear(record.reference)}?`, async () => {
+    askDelete(`Excluir o pagamento de ${student.name} referente a ${utils.formatMonthYear(record.reference)}?${record.filePath ? ' A nota fiscal anexada também será apagada.' : ''}`, async () => {
       await storage.deletePayment(record.id);
       modals.close('payModalOverlay');
       utils.showToast('Pagamento excluído.', 'warning');
@@ -216,6 +219,7 @@ HT.alunoEdicao = (() => {
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    payPdf = anexo.create('payPdf');
     el('lessonForm').addEventListener('submit', saveLesson);
     el('lessonDelete').addEventListener('click', deleteLesson);
     el('payForm').addEventListener('submit', savePayment);

@@ -4,7 +4,7 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
 
-  const { utils, storage, modals, alunoEdicao } = HT;
+  const { utils, storage, modals, alunoEdicao, anexo } = HT;
 
   /* ====== Cache local ====== */
   let allStudents     = [];
@@ -499,7 +499,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     tbody.innerHTML = payments.map(p => `
       <tr class="row-edit" data-id="${p.id}">
-        <td>${rowButton(utils.formatMonthYear(p.reference), true)}</td>
+        <td><span class="pay-ref">${rowButton(utils.formatMonthYear(p.reference), true)}${anexo.button(p)}</span></td>
         <td>${utils.formatCurrency(p.amount)}</td>
         <td>${utils.statusBadge(p.status)}</td>
         <td class="text-small text-muted">${p.paidDate ? utils.formatDate(p.paidDate) : '—'}</td>
@@ -519,7 +519,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('finTableBody').addEventListener('click', e => {
     const record = tabPayments.find(p => p.id === e.target.closest('.row-edit')?.dataset.id);
-    if (record) alunoEdicao.openPayment({ student: findStudent(currentId), record, onSaved: reloadTab(loadFinanceTab) });
+    if (!record) return;
+    if (e.target.closest('.action-btn--file')) anexo.open(record);
+    else alunoEdicao.openPayment({ student: findStudent(currentId), record, onSaved: reloadTab(loadFinanceTab) });
   });
   document.getElementById('addPaymentBtn').addEventListener('click', () =>
     alunoEdicao.openPayment({ student: findStudent(currentId), payments: tabPayments, onSaved: reloadTab(loadFinanceTab) }));

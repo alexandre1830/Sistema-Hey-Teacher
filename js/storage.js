@@ -150,6 +150,9 @@ HT.storage = (() => {
       paidDate:  r.paid_date || null,
       method:    r.method    || null,
       notes:     r.notes     || '',
+      filePath:  r.file_path || null,
+      fileName:  r.file_name || '',
+      fileSize:  r.file_size || 0,
       createdAt: r.created_at,
     };
   }
@@ -269,12 +272,14 @@ HT.storage = (() => {
 
   async function deleteStudent(id) {
     const sid = await _schoolId();
+    const paths = (await getStudentPayments(id)).map(p => p.filePath);
     /* ON DELETE CASCADE no banco remove frequências e pagamentos vinculados */
     const { error } = await db.from('students')
       .delete()
       .eq('id', id)
       .eq('user_id', sid);
     if (error) throw error;
+    await _removeFiles('payments', paths);
   }
 
   /* ====================================================================
@@ -466,34 +471,70 @@ HT.storage = (() => {
     return data.map(_toPayment);
   }
 
+  /* data traz também os campos do PDF (ver HT.anexo) */
   async function savePayment(data) {
     const sid = await _schoolId();
-    const row = _fromPayment(data);
-
-    if (data.id) {
-      const { data: updated, error } = await db.from('payments')
-        .update(row)
-        .eq('id', data.id)
-        .eq('user_id', sid)
-        .select()
-        .single();
+    return _saveWithPdf('payments', data, data.previousPath, async pdf => {
+      const row = { ..._fromPayment(data), ...pdf };
+      const { data: saved, error } = data.id
+        ? await db.from('payments').update(row).eq('id', data.id).eq('user_id', sid).select().single()
+        : await db.from('payments').insert({ ...row, user_id: sid }).select().single();
       if (error) throw error;
-      return _toPayment(updated);
-    } else {
-      const { data: inserted, error } = await db.from('payments')
-        .insert({ ...row, user_id: sid })
-        .select()
-        .single();
-      if (error) throw error;
-      return _toPayment(inserted);
-    }
+      return _toPayment(saved);
+    });
   }
 
   async function deletePayment(id) {
     const sid = await _schoolId();
-    const { error } = await db.from('payments')
-      .delete().eq('id', id).eq('user_id', sid);
+    const { data, error } = await db.from('payments')
+      .delete().eq('id', id).eq('user_id', sid).select();
     if (error) throw error;
+    await _removeFiles('payments', data.map(p => p.file_path));
+  }
+
+  /* Endereço temporário (10 minutos) para abrir o PDF */
+  async function getPaymentFileUrl(payment) {
+    const { data, error } = await db.storage.from('payments').createSignedUrl(payment.filePath, 600);
+    if (error) throw error;
+    return data.signedUrl;
+  }
+
+  /* ====================================================================
+     PDFs — buckets privados "materials" e "payments", uma pasta por escola
+     ==================================================================== */
+
+  /* Um PDF que sobra não atrapalha o uso: a falha aqui só vai para o console */
+  async function _removeFiles(bucket, paths) {
+    const list = paths.filter(Boolean);
+    if (!list.length) return;
+    const { error } = await db.storage.from(bucket).remove(list);
+    if (error) console.error('PDF não removido do armazenamento:', error);
+  }
+
+  /* d.file é um PDF novo; sem ele, d.filePath mantém o atual (null remove).
+     write(colunas do PDF) grava o registro. O PDF antigo (previousPath) só é
+     apagado depois que o registro foi salvo; se a gravação falha, sai o novo. */
+  async function _saveWithPdf(bucket, d, previousPath, write) {
+    const pdf = {
+      file_path: d.filePath || null,
+      file_name: d.filePath ? d.fileName : null,
+      file_size: d.filePath ? d.fileSize : null,
+    };
+    if (d.file) {
+      const path = `${await _schoolId()}/${crypto.randomUUID()}.pdf`;
+      const { error } = await db.storage.from(bucket).upload(path, d.file, { contentType: 'application/pdf' });
+      if (error) throw error;
+      Object.assign(pdf, { file_path: path, file_name: d.file.name, file_size: d.file.size });
+    }
+    let saved;
+    try {
+      saved = await write(pdf);
+    } catch (err) {
+      if (d.file) await _removeFiles(bucket, [pdf.file_path]);
+      throw err;
+    }
+    if (previousPath !== pdf.file_path) await _removeFiles(bucket, [previousPath]);
+    return saved;
   }
 
   /* ====================================================================
@@ -922,40 +963,20 @@ HT.storage = (() => {
     return data.map(_toMaterial);
   }
 
-  /* Um PDF que sobra não atrapalha o uso: a falha aqui só vai para o console */
-  async function _removeFile(path) {
-    const { error } = await _files().remove([path]);
-    if (error) console.error('PDF não removido do armazenamento:', error);
-  }
-
-  /* d.file é um PDF novo; sem ele, d.filePath mantém o atual (null remove).
-     O PDF antigo (previousPath) só é apagado depois que o registro foi salvo. */
+  /* previousPath: PDF que o material tinha antes de editar */
   async function saveMaterial(d, previousPath = null) {
     const sid = await _schoolId();
-    const row = {
-      folder_id: d.folderId || null, title: d.title,
-      description: d.description || null, link: d.link || null,
-      file_path: d.filePath || null,
-      file_name: d.filePath ? d.fileName : null,
-      file_size: d.filePath ? d.fileSize : null,
-    };
-
-    if (d.file) {
-      const path = `${sid}/${crypto.randomUUID()}.pdf`;
-      const { error } = await _files().upload(path, d.file, { contentType: 'application/pdf' });
+    return _saveWithPdf('materials', d, previousPath, async pdf => {
+      const row = {
+        folder_id: d.folderId || null, title: d.title,
+        description: d.description || null, link: d.link || null, ...pdf,
+      };
+      const { data, error } = d.id
+        ? await db.from('materials').update(row).eq('id', d.id).eq('user_id', sid).select().single()
+        : await db.from('materials').insert({ ...row, user_id: sid }).select().single();
       if (error) throw error;
-      Object.assign(row, { file_path: path, file_name: d.file.name, file_size: d.file.size });
-    }
-
-    const { data, error } = d.id
-      ? await db.from('materials').update(row).eq('id', d.id).eq('user_id', sid).select().single()
-      : await db.from('materials').insert({ ...row, user_id: sid }).select().single();
-    if (error) {
-      if (d.file) await _removeFile(row.file_path);
-      throw error;
-    }
-    if (previousPath && previousPath !== row.file_path) await _removeFile(previousPath);
-    return _toMaterial(data);
+      return _toMaterial(data);
+    });
   }
 
   async function deleteMaterial(material) {
@@ -963,7 +984,7 @@ HT.storage = (() => {
     const { error } = await db.from('materials')
       .delete().eq('id', material.id).eq('user_id', sid);
     if (error) throw error;
-    if (material.filePath) await _removeFile(material.filePath);
+    await _removeFiles('materials', [material.filePath]);
   }
 
   /* Endereços temporários (1 hora) para ver e para baixar o PDF */
@@ -986,7 +1007,7 @@ HT.storage = (() => {
     getStudents, getStudent, saveStudent, deleteStudent, fillMissingStartDates,
     getClasses,  getClass,  saveClass,  deleteClass,
     getAttendance, getStudentAttendance, saveAttendance, deleteAttendance,
-    getPayments,   getStudentPayments,   savePayment,   deletePayment,
+    getPayments,   getStudentPayments,   savePayment,   deletePayment, getPaymentFileUrl,
     getProfile, saveProfile,
     getContext, getTeachers, manageTeachers,
     getTeacherDetails, saveTeacherDetails,

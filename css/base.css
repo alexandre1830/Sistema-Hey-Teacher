@@ -2159,6 +2159,11 @@ html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: v
 .payment-record-amount { font-weight: 700; }
 .payment-record-actions { display: flex; gap: 2px; }
 .payment-record-actions .action-btn { width: 30px; height: 30px; }
+/* Com anexo são três botões: ficam mais juntos e, se não couber, descem de linha */
+.payment-record:has(.action-btn--file) { flex-wrap: wrap; gap: 4px 6px; }
+.payment-record:has(.action-btn--file) .payment-record-ref { flex: 1 1 64px; min-width: 0; }
+.payment-record:has(.action-btn--file) .payment-record-actions { gap: 0; margin-left: auto; }
+.payment-record:has(.action-btn--file) .action-btn { width: 26px; }
 
 .payment-card-add {
   width: 100%;
@@ -3268,6 +3273,12 @@ html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: v
 .mat-file > i { color: var(--color-secondary); }
 .mat-file-name { flex: 1; min-width: 0; font-size: .9rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mat-file .action-btn[hidden] { display: none; }
+.anexo-name { padding: 0; font-family: inherit; text-align: left; }
+.anexo-name:not(:disabled) { color: var(--color-primary); font-weight: 600; }
+.anexo-name:not(:disabled):hover { text-decoration: underline; }
+.anexo-name:disabled { cursor: default; }
+.pay-ref { display: inline-flex; align-items: center; gap: 4px; }
+.pay-ref .action-btn { width: 28px; height: 28px; margin-block: -4px; }
 
 @media (max-width: 767px) {
   .modal-overlay.modal-overlay--preview { padding: 0; }
