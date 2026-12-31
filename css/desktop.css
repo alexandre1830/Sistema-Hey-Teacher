@@ -399,6 +399,28 @@
 
 }
 
+/* Alunos, visão do admin: o 4º filtro (professor) precisa de mais espaço */
+html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1024px) {
+
+  html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+}
+
+@media (min-width: 1280px) {
+
+  html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) {
+    grid-column: 2 / -1;
+  }
+
+}
+
 /* Sem largura para 4 colunas: duas linhas, para as datas aparecerem inteiras */
 @media (min-width: 768px) and (max-width: 1599px) {
 

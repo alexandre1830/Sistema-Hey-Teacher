@@ -19,10 +19,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   function findClass(id)   { return allClasses.find(c => c.id === id) || null; }
 
   /* Professor responsável: o da turma, ou o do próprio aluno em aula individual */
-  function teacherName(s) {
+  function findTeacher(s) {
     const tid = s.classId ? findClass(s.classId)?.teacherId : s.teacherId;
-    return allTeachers.find(t => t.id === tid)?.name || 'Sem professor';
+    return allTeachers.find(t => t.id === tid) || null;
   }
+  function teacherName(s) { return findTeacher(s)?.name || 'Sem professor'; }
 
   /* ====== Referências DOM ====== */
   const grid        = document.getElementById('studentsGrid');
@@ -30,6 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const searchInput = document.getElementById('studentSearch');
   const filterLevel  = document.getElementById('filterLevel');
   const filterClass  = document.getElementById('filterClass');
+  const filterTeacher = document.getElementById('filterTeacher');
   const filterStatus = document.getElementById('filterStatus');
 
   /* ====== Carregar e Renderizar ====== */
@@ -43,6 +45,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ]);
     isTeacher = ctx.role === 'teacher';
     populateClassFilter();
+    populateTeacherFilter();
     render();
   }
 
@@ -50,6 +53,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const q      = (searchInput?.value || '').toLowerCase();
     const level  = filterLevel?.value  || '';
     const cls    = filterClass?.value  || '';
+    const teacher = filterTeacher?.value || '';
     const status = filterStatus?.value || 'active';
 
     return allStudents.filter(s => {
@@ -59,6 +63,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (q     && !s.name.toLowerCase().includes(q)) return false;
       if (level && s.level   !== level) return false;
       if (cls   && s.classId !== cls)   return false;
+      if (teacher && (findTeacher(s)?.id || 'none') !== teacher) return false;
       return true;
     });
   }
@@ -145,9 +150,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       + allClasses.map(c => `<option value="${c.id}"${c.id===current?' selected':''}>${c.name}</option>`).join('');
   }
 
+  function populateTeacherFilter() {
+    if (!filterTeacher) return;
+    const current = filterTeacher.value;
+    filterTeacher.innerHTML = '<option value="">Todos os professores</option>'
+      + allTeachers.map(t => `<option value="${t.id}">${utils.escapeHtml(t.name)}</option>`).join('')
+      + '<option value="none">Sem professor</option>';
+    filterTeacher.value = current;
+    if (filterTeacher.selectedIndex < 0) filterTeacher.value = '';   // professor removido
+  }
+
   searchInput?.addEventListener('input',  utils.debounce(render, 250));
   filterLevel?.addEventListener('change', render);
   filterClass?.addEventListener('change', render);
+  filterTeacher?.addEventListener('change', render);
   filterStatus?.addEventListener('change', render);
 
   /* ====== Builder de Horários ====== */
