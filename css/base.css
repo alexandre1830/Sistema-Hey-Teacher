@@ -3220,10 +3220,24 @@ a.stat-card:hover {
 .payout-line span { color: var(--text-secondary); }
 .payout-line small { display: block; font-size: .75rem; }
 .payout-line strong { white-space: nowrap; }
+.payout-line--link { width: 100%; text-align: left; border-radius: var(--radius-sm); cursor: pointer; }
+.payout-line--link small { color: var(--color-primary); font-weight: 600; }
+.payout-line--link small i { font-size: .6rem; }
+.payout-line--link:hover small { text-decoration: underline; }
 .payout-line--total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--gray-200); font-size: .9375rem; }
 .payout-line--total span { color: var(--text-primary); font-weight: 700; }
 .payout-makeups { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; font-size: .8125rem; font-weight: 600; color: var(--color-warning); }
 .payout-makeups:hover { text-decoration: underline; }
+
+/* Detalhamento das aulas do repasse */
+.lesson-list { margin: 0; padding: 0; list-style: none; }
+.lesson-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-size: .875rem; }
+.lesson-row + .lesson-row { border-top: 1px solid var(--gray-200); }
+.lesson-row small { display: block; font-size: .75rem; color: var(--text-secondary); }
+.lesson-row-date { flex-shrink: 0; width: 46px; }
+.lesson-row-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lesson-row-value { font-weight: 600; white-space: nowrap; }
+.modal-footer.lesson-total { justify-content: space-between; }
 
 .payment-record-list { display: flex; flex-direction: column; gap: 6px; }
 

@@ -71,6 +71,8 @@ HT.saidas = (() => {
 
     grid.querySelectorAll('[data-pay]').forEach(btn =>
       btn.addEventListener('click', () => openForm({ teacherId: btn.dataset.pay })));
+    grid.querySelectorAll('[data-lessons]').forEach(btn =>
+      btn.addEventListener('click', () => openLessons(list.find(t => t.id === btn.dataset.teacher), btn.dataset.lessons)));
     grid.querySelectorAll('[data-edit]').forEach(btn =>
       btn.addEventListener('click', () => openForm({ id: btn.dataset.edit })));
     grid.querySelectorAll('[data-delete]').forEach(btn =>
@@ -94,6 +96,17 @@ HT.saidas = (() => {
         <span>${label}${note ? ` <small>${note}</small>` : ''}</span>
         <strong>${value}</strong>
       </div>`;
+
+    /* Linha de aulas: clicável quando há o que detalhar */
+    const lessonsLine = (label, kind) => {
+      const { count, value } = t[kind];
+      if (!count) return line(label, money(value), lessonsText(count));
+      return `
+        <button type="button" class="payout-line payout-line--link" data-lessons="${kind}" data-teacher="${t.id}" aria-haspopup="dialog">
+          <span>${label} <small>${lessonsText(count)} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></small></span>
+          <strong>${money(value)}</strong>
+        </button>`;
+    };
 
     const payments = t.payments.map(p => `
       <div class="payment-record">
@@ -122,8 +135,8 @@ HT.saidas = (() => {
           ${badge(t)}
         </div>
         <div class="payment-card-body">
-          ${line('Aulas dadas', money(t.done.value), lessonsText(t.done.count))}
-          ${month >= utils.getCurrentMonth() ? line('Agendadas até o fim do mês', money(t.upcoming.value), lessonsText(t.upcoming.count)) : ''}
+          ${lessonsLine('Aulas dadas', 'done')}
+          ${month >= utils.getCurrentMonth() ? lessonsLine('Agendadas até o fim do mês', 'upcoming') : ''}
           ${line('Total projetado', money(t.projected), '', 'payout-line--total')}
           ${t.makeups ? `<a class="payout-makeups" href="../frequencia/"><i class="fa-solid fa-rotate-right"></i> ${plural(t.makeups, 'reposição em aberto', 'reposições em aberto')}</a>` : ''}
           ${payments}
@@ -135,8 +148,50 @@ HT.saidas = (() => {
       </div>`;
   }
 
-  /* ====== Registrar / editar repasse ====== */
+  /* ====== Detalhamento das aulas ====== */
   const el = id => document.getElementById(id);
+
+  function endTime(time, duration) {
+    const [h, m] = time.split(':').map(Number);
+    const end    = h * 60 + m + Number(duration);
+    return `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+  }
+
+  /* Agendada: horário. Dada: quem participou (o horário não fica no registro) */
+  function lessonNote(l) {
+    const type = l.classId ? 'Turma' : 'Individual';
+    if (l.time) return `${type} · ${l.time} às ${endTime(l.time, l.duration)}`;
+    const present = l.records.filter(r => r.status === 'present').length;
+    const status  = l.classId ? `${present} de ${plural(l.records.length, 'presente', 'presentes')}`
+      : present ? 'Presente' : 'Falta sem aviso';
+    return `${type} · ${status}${l.records[0].makeupFor ? ' · Reposição' : ''}`;
+  }
+
+  function lessonRow(l) {
+    const name = l.classId
+      ? data.classes.find(c => c.id === l.classId)?.name    || 'Turma excluída'
+      : data.students.find(s => s.id === l.studentId)?.name || 'Aluno removido';
+    const weekday = new Date(`${l.date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+    return `
+      <li class="lesson-row">
+        <span class="lesson-row-date"><strong>${l.date.slice(8)}/${l.date.slice(5, 7)}</strong><small>${weekday}</small></span>
+        <span class="lesson-row-info"><strong>${utils.escapeHtml(name)}</strong><small>${lessonNote(l)}</small></span>
+        <span class="lesson-row-value">${money(l.value)}</span>
+      </li>`;
+  }
+
+  function openLessons(t, kind) {
+    const { lessons, count, value } = t[kind];
+    el('lessonsModalTitle').textContent    = kind === 'done' ? 'Aulas dadas' : 'Aulas agendadas';
+    el('lessonsModalSubtitle').textContent = `${t.name} · ${utils.formatMonthYear(month)}`;
+    el('lessonsList').innerHTML            = lessons.map(lessonRow).join('');
+    el('lessonsModalCount').textContent    = lessonsText(count);
+    el('lessonsModalTotal').textContent    = money(value);
+    modals.open('lessonsModalOverlay');
+    el('lessonsModalBody').scrollTop = 0;
+  }
+
+  /* ====== Registrar / editar repasse ====== */
 
   function openForm({ id = null, teacherId = '' } = {}) {
     if (!data) return;

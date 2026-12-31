@@ -36,7 +36,7 @@ HT.payouts = (() => {
       (!s.contractStart || date >= s.contractStart) && (!s.contractEnd || date <= s.contractEnd);
 
     const sources = [
-      ...classes.map(c => ({ ...c, students: active.filter(s => s.classId === c.id) })),
+      ...classes.map(c => ({ ...c, isClass: true, students: active.filter(s => s.classId === c.id) })),
       ...active.filter(s => !s.classId).map(s => ({ ...s, students: [s] })),
     ].filter(src => src.teacherId);
 
@@ -47,7 +47,12 @@ HT.payouts = (() => {
         if (!src.students.some(s => inForce(s, date))) return;
         (src.schedules || [])
           .filter(x => x.time && utils.getDayNumber(x.day) === day.getDay())
-          .forEach(() => lessons.push({ source: src.id, teacherId: src.teacherId, date }));
+          .sort((a, b) => a.time.localeCompare(b.time))
+          .forEach(x => lessons.push({
+            source: src.id, teacherId: src.teacherId, date, time: x.time, duration: x.duration || 60,
+            classId:   src.isClass ? src.id : null,
+            studentId: src.isClass ? null : src.id,
+          }));
       });
       day.setDate(day.getDate() + 1);
     }
@@ -74,7 +79,8 @@ HT.payouts = (() => {
 
   /* Resumo do mês, um item por professor:
      done (aulas pagáveis já registradas), upcoming (agendadas de hoje até o fim do mês),
-     projected (a soma), paid, due (dadas menos pagas) e makeups (reposições em aberto) */
+     projected (a soma), paid, due (dadas menos pagas) e makeups (reposições em aberto).
+     done e upcoming trazem count, value e lessons (uma a uma, em ordem de data, com o value de cada) */
   function monthSummary(month, { teachers, students, classes, attendance, rates, payouts }) {
     const [y, m]  = month.split('-').map(Number);
     const first   = `${month}-01`;
@@ -86,7 +92,10 @@ HT.payouts = (() => {
     const inMonth  = lessons.filter(l => l.date.startsWith(month));
     const upcoming = from > last ? []
       : withoutRegistered(scheduledLessons(students, classes, from, last), inMonth, students);
-    const done     = inMonth.filter(isPaid).map(l => ({ teacherId: l.records[0].teacherId, date: l.date }));
+    const done     = inMonth.filter(isPaid).map(l => ({
+      teacherId: l.records[0].teacherId, date: l.date, records: l.records,
+      classId: l.classId, studentId: l.classId ? null : l.records[0].studentId,
+    }));
     const open     = utils.openMakeups(attendance).filter(l => l.date <= last);
     const paidNow  = payouts.filter(p => p.reference === month);
 
@@ -98,8 +107,10 @@ HT.payouts = (() => {
       .map(id => ({ id, name: names.get(id) || 'Professor removido', removed: true }));
 
     const total = (list, id) => {
-      const own = list.filter(l => l.teacherId === id);
-      return { count: own.length, value: own.reduce((sum, l) => sum + (rateAt(rates, id, l.date) || 0), 0) };
+      const own = list.filter(l => l.teacherId === id)
+        .map(l => ({ ...l, value: rateAt(rates, id, l.date) || 0 }))
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
+      return { count: own.length, value: own.reduce((sum, l) => sum + l.value, 0), lessons: own };
     };
 
     return [...teachers, ...gone]
