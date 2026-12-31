@@ -3222,10 +3222,6 @@ a.stat-card:hover {
 .payout-line span { color: var(--text-secondary); }
 .payout-line small { display: block; font-size: .75rem; }
 .payout-line strong { white-space: nowrap; }
-.payout-line--link { width: 100%; text-align: left; border-radius: var(--radius-sm); cursor: pointer; }
-.payout-line--link small { color: var(--color-primary); font-weight: 600; }
-.payout-line--link small i { font-size: .6rem; }
-.payout-line--link:hover small { text-decoration: underline; }
 .payout-line--total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--gray-200); font-size: .9375rem; }
 .payout-line--total span { color: var(--text-primary); font-weight: 700; }
 .payout-makeups { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; font-size: .8125rem; font-weight: 600; color: var(--color-warning); }
