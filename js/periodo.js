@@ -1,7 +1,8 @@
 /* ==========================================================================
    PERIODO.JS — Campo único de período (data de início e de fim)
    Um clique marca o início, o outro marca o fim. Dois meses lado a lado no
-   computador, um no celular. As datas são textos AAAA-MM-DD; vazias = sem limite.
+   computador, um no celular; embaixo, os meses do ano à vista escolhem o mês inteiro.
+   As datas são textos AAAA-MM-DD.
    ========================================================================== */
 
 window.HT = window.HT || {};
@@ -10,12 +11,13 @@ HT.periodo = (() => {
 
   const { utils } = HT;
   const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const MONTHS   = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const lastDay  = month => { const [y, m] = month.split('-').map(Number); return utils.toLocalDate(new Date(y, m, 0)); };
   const monthRange = month => ({ from: `${month}-01`, to: lastDay(month) });
   const addDays  = (date, n) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() + n); return utils.toLocalDate(d); };
 
   /* btn: botão que mostra o período; onChange({ from, to }) só roda quando a escolha termina */
-  function create(btn, { from = '', to = '', onChange }) {
+  function create(btn, { from, to, onChange }) {
     let value = { from, to };
     let start = null;        // início já clicado, esperando o fim
     let month;               // primeiro mês à vista
@@ -35,26 +37,26 @@ HT.periodo = (() => {
     pop.innerHTML = `
       <div class="periodo-head">
         <button type="button" class="periodo-nav" data-nav="-1" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
-        <p class="periodo-hint" aria-live="polite"></p>
+        <div class="periodo-year">
+          <button type="button" class="periodo-nav" data-nav="-12" aria-label="Ano anterior"><i class="fa-solid fa-angles-left"></i></button>
+          <strong aria-live="polite"></strong>
+          <button type="button" class="periodo-nav" data-nav="12" aria-label="Próximo ano"><i class="fa-solid fa-angles-right"></i></button>
+        </div>
         <button type="button" class="periodo-nav" data-nav="1" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
       <div class="periodo-months"></div>
       <div class="periodo-shortcuts">
-        <button type="button" data-shortcut="month">Este mês</button>
-        <button type="button" data-shortcut="last">Mês passado</button>
-        <button type="button" data-shortcut="all">Todo o período</button>
+        ${MONTHS.map((m, i) => `<button type="button" data-month="${String(i + 1).padStart(2, '0')}">${m}</button>`).join('')}
       </div>`;
     document.body.append(pop);
     const months = pop.querySelector('.periodo-months');
-    const hint   = pop.querySelector('.periodo-hint');
+    const year   = pop.querySelector('.periodo-year strong');
     const isOpen = () => pop.matches(':popover-open');
 
     function showValue() {
       const { from, to } = value;
       const sameYear = from.slice(0, 4) === to.slice(0, 4);   // o ano aparece uma vez só
-      label.textContent = from && to
-        ? (from === to ? '' : `${sameYear ? utils.formatDate(from).slice(0, 5) : utils.formatDate(from)} – `) + utils.formatDate(to)
-        : 'Todo o período';
+      label.textContent = (from === to ? '' : `${sameYear ? utils.formatDate(from).slice(0, 5) : utils.formatDate(from)} – `) + utils.formatDate(to);
       btn.setAttribute('aria-label', `Período: ${label.textContent}`);
     }
 
@@ -79,6 +81,7 @@ HT.periodo = (() => {
 
     function draw() {
       months.innerHTML = monthHtml(month) + monthHtml(utils.addMonths(month, 1));
+      year.textContent = month.slice(0, 4);
       paint();
     }
 
@@ -86,7 +89,10 @@ HT.periodo = (() => {
     function paint(hover = '') {
       const a = start || value.from;
       const b = start ? (hover > start ? hover : start) : value.to;
-      hint.textContent = start ? 'Agora escolha a data final' : 'Escolha a data inicial';
+      pop.querySelectorAll('[data-month]').forEach(btn => {
+        const range = monthRange(`${year.textContent}-${btn.dataset.month}`);
+        btn.setAttribute('aria-pressed', !start && range.from === value.from && range.to === value.to);
+      });
       months.querySelectorAll('.periodo-day').forEach(day => {
         const d = day.dataset.date;
         const edge = !!a && (d === a || d === b);
@@ -134,7 +140,7 @@ HT.periodo = (() => {
     btn.addEventListener('click', () => {
       if (closing) { closing = false; return; }
       start = null;
-      month = (value.from || utils.getCurrentDate()).slice(0, 7);
+      month = value.from.slice(0, 7);
       pop.showPopover();
       draw();
       place();
@@ -147,10 +153,7 @@ HT.periodo = (() => {
       if (!t) return;
       if (t.dataset.date) pick(t.dataset.date);
       if (t.dataset.nav)  { month = utils.addMonths(month, Number(t.dataset.nav)); draw(); place(); }
-      const now = utils.getCurrentMonth();
-      if (t.dataset.shortcut === 'month') apply(monthRange(now));
-      if (t.dataset.shortcut === 'last')  apply(monthRange(utils.addMonths(now, -1)));
-      if (t.dataset.shortcut === 'all')   apply({ from: '', to: '' });
+      if (t.dataset.month) apply(monthRange(`${year.textContent}-${t.dataset.month}`));
     });
 
     months.addEventListener('pointerover', e => {
