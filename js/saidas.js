@@ -73,6 +73,11 @@ HT.saidas = (() => {
       btn.addEventListener('click', () => openForm({ teacherId: btn.dataset.pay })));
     grid.querySelectorAll('[data-lessons]').forEach(btn =>
       btn.addEventListener('click', () => openLessons(list.find(t => t.id === btn.dataset.teacher), btn.dataset.lessons)));
+    /* O card inteiro abre as aulas do mês; os botões e links dentro dele mantêm a própria ação */
+    grid.querySelectorAll('[data-card]').forEach(el =>
+      el.addEventListener('click', e => {
+        if (!e.target.closest('a, button')) openLessons(list.find(t => t.id === el.dataset.card), 'all');
+      }));
     grid.querySelectorAll('[data-edit]').forEach(btn =>
       btn.addEventListener('click', () => openForm({ id: btn.dataset.edit })));
     grid.querySelectorAll('[data-delete]').forEach(btn =>
@@ -124,12 +129,17 @@ HT.saidas = (() => {
       ? (t.removed ? 'Sem valor por aula' : '<a href="../professores/">Definir valor por aula</a>')
       : `${money(t.rate)} por aula`;
 
+    const hasLessons = t.done.count + t.upcoming.count > 0;
+    const name       = utils.escapeHtml(t.name);
+
     return `
-      <div class="payment-card payout-card">
+      <div class="payment-card payout-card${hasLessons ? ' payout-card--link' : ''}"${hasLessons ? ` data-card="${t.id}"` : ''}>
         <div class="payment-card-header">
           <div class="payment-card-avatar">${utils.escapeHtml(utils.getInitials(t.name))}</div>
           <div class="payout-card-info">
-            <div class="payment-card-name">${utils.escapeHtml(t.name)}</div>
+            <div class="payment-card-name">${hasLessons
+              ? `<button type="button" class="payout-card-open" data-lessons="all" data-teacher="${t.id}" aria-haspopup="dialog" title="Ver as aulas do mês">${name}</button>`
+              : name}</div>
             <div class="payment-card-fee">${rate}${t.removed ? ' · acesso removido' : ''}</div>
           </div>
           ${badge(t)}
@@ -198,13 +208,20 @@ HT.saidas = (() => {
       </li>`;
   }
 
+  const LESSON_TITLES = { done: 'Aulas dadas', upcoming: 'Aulas agendadas', all: 'Aulas do mês' };
+
+  /* kind: 'done', 'upcoming' ou 'all' (as duas, separadas por título quando há dos dois tipos) */
   function openLessons(t, kind) {
-    const { lessons, count, value } = t[kind];
-    el('lessonsModalTitle').textContent    = kind === 'done' ? 'Aulas dadas' : 'Aulas agendadas';
+    const groups  = (kind === 'all' ? ['done', 'upcoming'] : [kind]).filter(k => t[k].count);
+    const lessons = groups.flatMap(k => t[k].lessons);
+    const value   = groups.reduce((sum, k) => sum + t[k].value, 0);
+    el('lessonsModalTitle').textContent    = LESSON_TITLES[kind];
     el('lessonsModalSubtitle').textContent = `${t.name} · ${utils.formatMonthYear(month)}`;
     el('lessonsSummary').innerHTML         = lessonsSummary(lessons);
-    el('lessonsList').innerHTML            = lessons.map(lessonRow).join('');
-    el('lessonsModalCount').textContent    = lessonsText(count);
+    el('lessonsList').innerHTML            = groups.map(k =>
+      (groups.length > 1 ? `<li class="lesson-group">${LESSON_TITLES[k]} <small>${lessonsText(t[k].count)}</small></li>` : '')
+      + t[k].lessons.map(lessonRow).join('')).join('');
+    el('lessonsModalCount').textContent    = lessonsText(lessons.length);
     el('lessonsModalTotal').textContent    = money(value);
     modals.open('lessonsModalOverlay');
     el('lessonsModalBody').scrollTop = 0;

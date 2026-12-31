@@ -3216,6 +3216,8 @@ a.stat-card:hover {
 .payout-card .payment-card-body { flex: 1; }
 .payout-card-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .payout-card-info a { color: var(--color-primary); font-weight: 600; }
+.payout-card--link { cursor: pointer; }
+.payout-card-open { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .payout-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: .875rem; }
 .payout-line span { color: var(--text-secondary); }
 .payout-line small { display: block; font-size: .75rem; }
@@ -3226,7 +3228,7 @@ a.stat-card:hover {
 .payout-line--link:hover small { text-decoration: underline; }
 .payout-line--total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--gray-200); font-size: .9375rem; }
 .payout-line--total span { color: var(--text-primary); font-weight: 700; }
-.payout-makeups { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; font-size: .8125rem; font-weight: 600; color: var(--color-warning); }
+.payout-makeups { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; font-size: .8125rem; font-weight: 600; color: var(--color-warning); }
 .payout-makeups:hover { text-decoration: underline; }
 
 /* Detalhamento das aulas do repasse */
@@ -3236,6 +3238,9 @@ a.stat-card:hover {
 .lesson-list { margin: 0; padding: 0; list-style: none; }
 .lesson-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-size: .875rem; }
 .lesson-row + .lesson-row { border-top: 1px solid var(--gray-200); }
+.lesson-group { padding: 4px 0; font-size: .8125rem; font-weight: 700; color: var(--color-primary); }
+.lesson-group small { margin-left: 4px; font-weight: 500; color: var(--text-secondary); }
+.lesson-row + .lesson-group { margin-top: 12px; }
 .lesson-row small { display: block; font-size: .75rem; color: var(--text-secondary); }
 .lesson-row-date { flex-shrink: 0; width: 46px; }
 .lesson-row-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
