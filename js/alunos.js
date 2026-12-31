@@ -4,15 +4,17 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
 
-  const { utils, storage, modals } = HT;
+  const { utils, storage, modals, alunoEdicao } = HT;
 
   /* ====== Cache local ====== */
   let allStudents     = [];
   let allClasses      = [];
   let allTeachers     = [];
   let isTeacher       = false;
+  let myId            = null;
   let currentId       = null;
-  let pendingDeleteId = null;
+  let tabRecords      = [];     // frequência do aluno aberto
+  let tabPayments     = [];     // pagamentos do aluno aberto
 
   /* ====== Helpers de busca no cache ====== */
   function findStudent(id) { return allStudents.find(s => s.id === id) || null; }
@@ -44,6 +46,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       storage.getContext(),
     ]);
     isTeacher = ctx.role === 'teacher';
+    myId      = ctx.uid;
     populateClassFilter();
     populateTeacherFilter();
     render();
@@ -243,6 +246,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     form.reset();
     document.getElementById('studentId').value = student?.id || '';
     document.getElementById('studentModalTitle').textContent = student ? 'Editar Aluno' : 'Novo Aluno';
+    document.getElementById('deleteStudentBtn').hidden = !student;
 
     if (student) {
       utils.setInputValue('studentName',          student.name);
@@ -382,7 +386,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!s) return;
     currentId = id;
 
-    document.getElementById('detailStudentName').textContent  = s.name;
+    const nameBtn = document.getElementById('detailStudentName');
+    nameBtn.textContent = s.name;
+    nameBtn.disabled    = isTeacher;      // só o admin edita o cadastro
+    nameBtn.title       = isTeacher ? '' : 'Editar aluno';
     document.getElementById('detailStudentLevel').textContent = utils.formatLevel(s.level);
     const statusEl = document.getElementById('detailStudentStatus');
     if (statusEl) {
@@ -425,8 +432,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     modals.open('studentDetailOverlay');
   }
 
+  /* Professor só edita o que ele mesmo lançou (o banco também garante) */
+  const canEditLesson = r => !isTeacher || r.createdBy === myId;
+
+  /* A linha toda é clicável; o botão na primeira célula serve ao teclado */
+  const rowButton = (text, editable) =>
+    editable ? `<button type="button" class="row-edit-btn" title="Editar">${text}</button>` : text;
+
+  function reloadTab(loader) {
+    const id = currentId;
+    return () => loader(id);
+  }
+
   async function loadAttendanceTab(studentId) {
     const records = await storage.getStudentAttendance(studentId);
+    if (studentId !== currentId) return;   // outro aluno foi aberto enquanto carregava
+    tabRecords = records;
+    /* Aula de turma é registrada para a turma toda, na página de Frequência */
+    document.getElementById('addLessonBtn').hidden = !!findStudent(studentId)?.classId;
     const present = records.filter(r => r.status === 'present').length;
     const absent  = records.filter(r => r.status !== 'present').length;
     const rate    = records.length ? Math.round((present / records.length) * 100) : 0;
@@ -447,8 +470,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /* Histórico completo, sem limite: a janela rola */
     tbody.innerHTML = records.map(r => `
-      <tr>
-        <td>${utils.formatDate(r.date)}</td>
+      <tr${canEditLesson(r) ? ` class="row-edit" data-id="${r.id}"` : ''}>
+        <td>${rowButton(utils.formatDate(r.date), canEditLesson(r))}</td>
         <td>${utils.statusBadge(r.status)}</td>
         <td class="text-muted text-small">${[r.lessonContent, r.notes].filter(Boolean).map(utils.escapeHtml).join('<br>') || '—'}</td>
       </tr>`).join('');
@@ -456,6 +479,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function loadFinanceTab(studentId) {
     const payments = await storage.getStudentPayments(studentId);
+    if (studentId !== currentId) return;
+    tabPayments = payments;
     const paid     = payments.filter(p => p.status === 'paid').reduce((s, p) => s + Number(p.amount), 0);
     const pending  = payments.filter(p => p.status !== 'paid').reduce((s, p) => s + Number(p.amount), 0);
 
@@ -473,20 +498,39 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     tbody.innerHTML = payments.map(p => `
-      <tr>
-        <td>${utils.formatMonthYear(p.reference)}</td>
+      <tr class="row-edit" data-id="${p.id}">
+        <td>${rowButton(utils.formatMonthYear(p.reference), true)}</td>
         <td>${utils.formatCurrency(p.amount)}</td>
         <td>${utils.statusBadge(p.status)}</td>
         <td class="text-small text-muted">${p.paidDate ? utils.formatDate(p.paidDate) : '—'}</td>
       </tr>`).join('');
   }
 
+  document.getElementById('attTableBody').addEventListener('click', e => {
+    const record = tabRecords.find(r => r.id === e.target.closest('.row-edit')?.dataset.id);
+    if (record) alunoEdicao.openLesson({
+      student: findStudent(currentId), record,
+      className: findClass(record.classId)?.name || 'Turma',
+      onSaved: reloadTab(loadAttendanceTab),
+    });
+  });
+  document.getElementById('addLessonBtn').addEventListener('click', () =>
+    alunoEdicao.openLesson({ student: findStudent(currentId), onSaved: reloadTab(loadAttendanceTab) }));
+
+  document.getElementById('finTableBody').addEventListener('click', e => {
+    const record = tabPayments.find(p => p.id === e.target.closest('.row-edit')?.dataset.id);
+    if (record) alunoEdicao.openPayment({ student: findStudent(currentId), record, onSaved: reloadTab(loadFinanceTab) });
+  });
+  document.getElementById('addPaymentBtn').addEventListener('click', () =>
+    alunoEdicao.openPayment({ student: findStudent(currentId), payments: tabPayments, onSaved: reloadTab(loadFinanceTab) }));
+
   /* ---------- Aba: Progresso ---------- */
-  async function loadProgressTab(studentId) {
+  /* refresh: atualiza depois de editar, sem piscar nem perder a posição da rolagem */
+  async function loadProgressTab(studentId, refresh = false) {
     const body = document.getElementById('tabProgressBody');
     if (!body) return;
 
-    body.innerHTML = `<div class="empty-state empty-state--sm"><i class="fa-solid fa-rotate fa-spin"></i><p>Carregando...</p></div>`;
+    if (!refresh) body.innerHTML = `<div class="empty-state empty-state--sm"><i class="fa-solid fa-rotate fa-spin"></i><p>Carregando...</p></div>`;
 
     try {
       const [categories, contents, records] = await Promise.all([
@@ -494,6 +538,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         storage.getProgressContents(),
         storage.getStudentProgressRecords(studentId),
       ]);
+      if (studentId !== currentId) return;
 
       if (!categories.length) {
         body.innerHTML = `<div class="empty-state empty-state--sm">
@@ -504,14 +549,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      function getLatest(contentId) {
-        return records
-          .filter(r => r.contentId === contentId)
-          .sort((a, b) => b.date.localeCompare(a.date))[0] || null;
-      }
+      /* Do mais recente para o mais antigo; no mesmo dia, vale o último lançado */
+      const recordsOf = contentId => records
+        .filter(r => r.contentId === contentId)
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      const getLatest = contentId => recordsOf(contentId)[0] || null;
 
-      const STATUS_LABEL = { realizado: 'Realizado', dispensado: 'Dispensado', nao_realizado: 'Não Realizado' };
-      const STATUS_COLOR = { realizado: 'var(--color-success)', dispensado: 'var(--color-info)', nao_realizado: 'var(--color-danger)' };
+      const STATUS_LABEL = { realizado: 'Realizado', dispensado: 'Dispensado', nao_realizado: 'Não Realizado', nao_registrado: 'Registrar' };
+      const STATUS_ICON  = { realizado: 'fa-circle-check', dispensado: 'fa-forward', nao_realizado: 'fa-circle-xmark', nao_registrado: 'fa-plus' };
 
       /* Só conta os conteúdos do nível atual do aluno */
       const prog = utils.levelProgress(findStudent(studentId)?.level, categories, contents, getLatest);
@@ -536,15 +581,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         items.forEach(item => {
           const latest = getLatest(item.id);
           const status = latest?.status || 'nao_registrado';
-          const labelMap = { ...STATUS_LABEL, nao_registrado: '—' };
-          const color    = STATUS_COLOR[status] || 'var(--text-muted)';
-          const dot      = `<span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0;display:inline-block"></span>`;
           html += `<div class="prog-item-row">
             <div class="prog-item-info">
               <span class="prog-item-title">${item.title}</span>
               ${latest?.date ? `<span class="prog-item-date">${utils.formatDate(latest.date)}${latest.notes ? ' · ' + latest.notes : ''}</span>` : ''}
             </div>
-            <span style="display:flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;color:${color};white-space:nowrap">${dot} ${labelMap[status]}</span>
+            <button type="button" class="prog-badge prog-badge--${status}" data-content-id="${item.id}" title="Editar progresso">
+              <i class="fa-solid ${STATUS_ICON[status]}"></i> ${STATUS_LABEL[status]}
+            </button>
           </div>`;
         });
 
@@ -552,6 +596,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       body.innerHTML = html;
+      body.querySelectorAll('.prog-badge').forEach(btn => btn.addEventListener('click', () =>
+        alunoEdicao.openProgress({
+          student: findStudent(studentId),
+          content: contents.find(c => c.id === btn.dataset.contentId),
+          records: recordsOf(btn.dataset.contentId),
+          onSaved: () => loadProgressTab(studentId, true),
+        })));
     } catch (err) {
       body.innerHTML = `<div class="empty-state empty-state--sm"><i class="fa-solid fa-triangle-exclamation"></i><p>Erro ao carregar progresso.</p></div>`;
       console.error(err);
@@ -586,37 +637,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   /* ---------- Editar / Excluir ---------- */
-  document.getElementById('editStudentBtn')?.addEventListener('click', () => {
+  /* A foto (iniciais) e o nome abrem a edição; o nome é o botão para o teclado */
+  document.getElementById('detailStudentHeader').addEventListener('click', () => {
+    if (isTeacher) return;
     modals.close('studentDetailOverlay');
     openForm(findStudent(currentId));
   });
 
-  document.getElementById('deleteStudentBtn')?.addEventListener('click', () => {
-    pendingDeleteId = currentId;
-    const s = findStudent(currentId);
-    document.getElementById('deleteConfirmDesc').textContent =
-      `Tem certeza que deseja excluir "${s?.name}"? Todos os registros de frequência e pagamentos deste aluno também serão removidos. Esta ação não pode ser desfeita.`;
-    modals.open('deleteConfirmOverlay');
-  });
-
-  document.getElementById('deleteConfirm')?.addEventListener('click', async () => {
-    if (!pendingDeleteId) return;
-    try {
-      await storage.deleteStudent(pendingDeleteId);
-      modals.close('deleteConfirmOverlay');
-      modals.close('studentDetailOverlay');
-      utils.showToast('Aluno excluído.', 'warning');
-      pendingDeleteId = null;
-      await load();
-    } catch (err) {
-      utils.showToast('Erro ao excluir aluno.', 'error');
-      console.error(err);
-    }
-  });
-
-  document.getElementById('deleteCancel')?.addEventListener('click', () => {
-    modals.close('deleteConfirmOverlay');
-    pendingDeleteId = null;
+  document.getElementById('deleteStudentBtn').addEventListener('click', () => {
+    const s = findStudent(document.getElementById('studentId').value);
+    if (!s) return;
+    alunoEdicao.askDelete(
+      `Tem certeza que deseja excluir "${s.name}"? Todos os registros de frequência e pagamentos deste aluno também serão removidos. Esta ação não pode ser desfeita.`,
+      async () => {
+        await storage.deleteStudent(s.id);
+        modals.close('studentModalOverlay');
+        utils.showToast('Aluno excluído.', 'warning');
+        await load();
+      });
   });
 
   /* ====== Init ====== */

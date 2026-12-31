@@ -937,6 +937,11 @@
 
 }
 
+/* Edição rápida no perfil do aluno: excluir, cancelar e salvar na mesma linha */
+@media (max-width: 767px) {
+  .modal-footer:has(.footer-delete) .btn { padding-inline: 14px; }
+}
+
 /* Frequência e Finanças no perfil do aluno: cabem na tela, sem rolar para o lado */
 @media (max-width: 767px) {
   :is(#tabAttendance, #tabFinance) .data-table { min-width: 0; }

@@ -348,6 +348,11 @@
           </div>
         </fieldset>
 
+        <button type="button" class="btn btn--danger student-delete" id="deleteStudentBtn">
+          <i class="fa-solid fa-trash"></i>
+          Excluir aluno
+        </button>
+
       </form>
 
       <div class="modal-footer">
@@ -366,12 +371,12 @@
     <div class="modal modal--large" id="studentDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailStudentName">
 
       <div class="modal-header">
-        <div class="modal-title-group">
+        <div class="modal-title-group student-header" id="detailStudentHeader">
           <div class="student-avatar-lg" id="detailAvatar" aria-hidden="true">
             <i class="fa-solid fa-circle-user"></i>
           </div>
           <div>
-            <h3 class="modal-title" id="detailStudentName"></h3>
+            <h3 class="modal-title"><button type="button" class="student-header-name" id="detailStudentName"></button></h3>
             <span class="modal-subtitle">
               <span id="detailStudentLevel"></span>
               <span id="detailStudentStatus"></span>
@@ -379,14 +384,6 @@
           </div>
         </div>
         <div class="modal-header-actions">
-          <button class="btn btn--ghost btn--sm" id="editStudentBtn" data-admin-only aria-label="Editar">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>Editar</span>
-          </button>
-          <button class="btn btn--danger btn--sm" id="deleteStudentBtn" data-admin-only aria-label="Excluir">
-            <i class="fa-solid fa-trash"></i>
-            <span>Excluir</span>
-          </button>
           <button class="modal-close" id="studentDetailClose" aria-label="Fechar">
             <i class="fa-solid fa-xmark"></i>
           </button>
@@ -516,10 +513,13 @@
                 <span class="att-stat-label">Frequência</span>
               </div>
             </div>
-            <a href="../frequencia/" class="btn btn--ghost btn--sm" id="goToAttendanceBtn">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              Ver tudo
-            </a>
+            <div class="tab-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="addLessonBtn"><i class="fa-solid fa-plus"></i> Registrar aula</button>
+              <a href="../frequencia/" class="btn btn--ghost btn--sm" id="goToAttendanceBtn">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                Ver tudo
+              </a>
+            </div>
           </div>
           <div class="table-wrapper">
             <table class="data-table" aria-label="Histórico de frequência">
@@ -557,10 +557,13 @@
                 <span class="fin-stat-label">Pendente</span>
               </div>
             </div>
-            <a href="../financas/" class="btn btn--ghost btn--sm" id="goToFinanceBtn">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              Ver tudo
-            </a>
+            <div class="tab-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="addPaymentBtn"><i class="fa-solid fa-plus"></i> Novo pagamento</button>
+              <a href="../financas/" class="btn btn--ghost btn--sm" id="goToFinanceBtn">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                Ver tudo
+              </a>
+            </div>
           </div>
           <div class="table-wrapper">
             <table class="data-table" aria-label="Histórico de pagamentos">
@@ -607,6 +610,184 @@
     </div>
   </div>
 
+  <!-- ===================== MODAIS: edição rápida nas abas (aluno-edicao.js) ===================== -->
+  <div class="modal-overlay" id="lessonModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="lessonModalTitle">Editar Frequência</h3>
+          <span class="modal-subtitle" id="lessonModalSubtitle"></span>
+        </div>
+        <button class="modal-close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="modal-body" id="lessonForm" novalidate>
+        <p class="form-hint" id="lessonClassHint" hidden>Aula de turma: aqui você muda só a presença deste aluno. Data, conteúdo e observação valem para a turma toda e são alterados na página de <a href="../frequencia/">Frequência</a>.</p>
+        <div class="form-group">
+          <span class="form-label">Status</span>
+          <div class="radio-group" role="group" aria-label="Status">
+            <label class="radio-label radio-label--present">
+              <input type="radio" name="lessonStatus" value="present" class="radio-input" />
+              <span class="radio-custom"></span>
+              <i class="fa-solid fa-circle-check"></i>
+              Presente
+            </label>
+            <label class="radio-label radio-label--absent">
+              <input type="radio" name="lessonStatus" value="absent" class="radio-input" />
+              <span class="radio-custom"></span>
+              <i class="fa-solid fa-circle-xmark"></i>
+              Ausente
+            </label>
+            <label class="radio-label radio-label--justified">
+              <input type="radio" name="lessonStatus" value="justified" class="radio-input" />
+              <span class="radio-custom"></span>
+              <i class="fa-solid fa-circle-exclamation"></i>
+              Falta justificada
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="lessonDate" class="form-label">Data <span class="required">*</span></label>
+          <input type="date" id="lessonDate" class="form-input" />
+          <span class="form-error" id="lessonDateError"></span>
+        </div>
+        <div class="form-group">
+          <label for="lessonContent" class="form-label">Conteúdo ministrado</label>
+          <textarea id="lessonContent" class="form-textarea" rows="2" placeholder="Ex: Present Perfect — uso com already / yet / just..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="lessonNotes" class="form-label">Observação</label>
+          <textarea id="lessonNotes" class="form-textarea" rows="2" placeholder="Motivo da falta, observações..."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--danger footer-delete" id="lessonDelete"><i class="fa-solid fa-trash"></i> Excluir</button>
+        <button type="button" class="btn btn--ghost" id="lessonCancel">Cancelar</button>
+        <button type="submit" form="lessonForm" class="btn btn--primary" id="lessonSave"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="payModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="payModalTitle">Editar Pagamento</h3>
+          <span class="modal-subtitle" id="payModalSubtitle"></span>
+        </div>
+        <button class="modal-close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="modal-body" id="payForm" novalidate>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label for="payReference" class="form-label">Referência <span class="required">*</span></label>
+            <input type="month" id="payReference" class="form-input" />
+            <span class="form-error" id="payReferenceError"></span>
+          </div>
+          <div class="form-group">
+            <label for="payAmount" class="form-label">Valor (R$) <span class="required">*</span></label>
+            <input type="number" id="payAmount" class="form-input" placeholder="0,00" min="0" step="0.01" />
+            <span class="form-error" id="payAmountError"></span>
+          </div>
+        </div>
+        <div class="form-row form-row--2">
+          <div class="form-group">
+            <label for="payDueDate" class="form-label">Data de vencimento</label>
+            <input type="date" id="payDueDate" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="payStatus" class="form-label">Status</label>
+            <select id="payStatus" class="form-select">
+              <option value="pending">Pendente</option>
+              <option value="paid">Pago</option>
+            </select>
+          </div>
+        </div>
+        <div class="pay-paid-fields" id="payPaidFields">
+          <div class="form-group">
+            <label for="payDate" class="form-label">Data do pagamento</label>
+            <input type="date" id="payDate" class="form-input" />
+          </div>
+          <div class="form-group">
+            <span class="form-label">Método de pagamento</span>
+            <div class="payment-method-group" role="group" aria-label="Método de pagamento">
+              <label class="method-label">
+                <input type="radio" name="payMethod" value="pix" class="radio-input" />
+                <span class="method-btn"><i class="fa-brands fa-pix"></i> PIX</span>
+              </label>
+              <label class="method-label">
+                <input type="radio" name="payMethod" value="cash" class="radio-input" />
+                <span class="method-btn"><i class="fa-solid fa-money-bill-wave"></i> Dinheiro</span>
+              </label>
+              <label class="method-label">
+                <input type="radio" name="payMethod" value="transfer" class="radio-input" />
+                <span class="method-btn"><i class="fa-solid fa-building-columns"></i> Transferência</span>
+              </label>
+              <label class="method-label">
+                <input type="radio" name="payMethod" value="card" class="radio-input" />
+                <span class="method-btn"><i class="fa-regular fa-credit-card"></i> Cartão</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="payNotes" class="form-label">Observações</label>
+          <textarea id="payNotes" class="form-textarea" rows="2" placeholder="Observações sobre o pagamento..."></textarea>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--danger footer-delete" id="payDelete"><i class="fa-solid fa-trash"></i> Excluir</button>
+        <button type="button" class="btn btn--ghost" id="payCancel">Cancelar</button>
+        <button type="submit" form="payForm" class="btn btn--primary" id="paySave"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="progModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="progModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="progModalTitle">Editar Progresso</h3>
+          <span class="modal-subtitle" id="progModalSubtitle"></span>
+        </div>
+        <button class="modal-close" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form class="modal-body" id="progForm" novalidate>
+        <p class="prog-edit-content" id="progContentTitle"></p>
+        <div class="form-group">
+          <span class="form-label">Status</span>
+          <div class="prog-status-options" role="group" aria-label="Status">
+            <label class="prog-status-option">
+              <input type="radio" name="progStatus" value="realizado" class="radio-input" />
+              <span class="prog-status-btn prog-status-btn--realizado"><i class="fa-solid fa-circle-check"></i> Realizado</span>
+            </label>
+            <label class="prog-status-option">
+              <input type="radio" name="progStatus" value="dispensado" class="radio-input" />
+              <span class="prog-status-btn prog-status-btn--dispensado"><i class="fa-solid fa-forward"></i> Dispensado</span>
+            </label>
+            <label class="prog-status-option">
+              <input type="radio" name="progStatus" value="nao_realizado" class="radio-input" />
+              <span class="prog-status-btn prog-status-btn--nao_realizado"><i class="fa-solid fa-circle-xmark"></i> Não Realizado</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="progDate" class="form-label">Data <span class="required">*</span></label>
+          <input type="date" id="progDate" class="form-input" />
+          <span class="form-error" id="progDateError"></span>
+        </div>
+        <div class="form-group">
+          <label for="progNotes" class="form-label">Observação <span class="text-muted">(opcional)</span></label>
+          <input type="text" id="progNotes" class="form-input" placeholder="Ex: Revisado, ótima evolução..." />
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn--danger footer-delete" id="progClear"><i class="fa-solid fa-trash"></i> Limpar</button>
+        <button type="button" class="btn btn--ghost" id="progCancel">Cancelar</button>
+        <button type="submit" form="progForm" class="btn btn--primary" id="progSave"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== MODAL: Confirmação de Exclusão ===================== -->
   <div class="modal-overlay" id="deleteConfirmOverlay" aria-hidden="true">
     <div class="modal modal--confirm" id="deleteConfirmModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmDesc">
@@ -639,6 +820,7 @@
   <script src="../js/sidebar.js" defer></script>
   <script src="../js/modals.js" defer></script>
   <script src="../js/profile.js" defer></script>
+  <script src="../js/aluno-edicao.js" defer></script>
   <script src="../js/alunos.js" defer></script>
 </body>
 </html>

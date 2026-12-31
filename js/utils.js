@@ -54,6 +54,21 @@ HT.utils = (() => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   }
 
+  function lastDayOfMonth(month) {
+    const [y, m] = month.split('-').map(Number);
+    return new Date(y, m, 0).getDate();
+  }
+
+  /* Vencimento no mês: dia de vencimento do aluno (limitado ao último dia do mês);
+     sem dia definido, vence no último dia do mês. Nunca antes do início do aluno */
+  function dueDateFor(student, month) {
+    const last = lastDayOfMonth(month);
+    const day  = Math.min(Number(student.payDay) || last, last);
+    const due  = `${month}-${String(day).padStart(2, '0')}`;
+    const start = student.contractStart || '';
+    return start.startsWith(month) && due < start ? start : due;
+  }
+
   function isOverdue(dueDateStr, status) {
     if (status === 'paid') return false;
     if (!dueDateStr) return false;
@@ -291,7 +306,7 @@ HT.utils = (() => {
   /* ---------- Exportar ---------- */
   return {
     generateId, toLocalDate, getCurrentDate, getCurrentMonth,
-    formatDate, formatMonthYear, parseMonthYear, addMonths, isOverdue,
+    formatDate, formatMonthYear, parseMonthYear, addMonths, lastDayOfMonth, dueDateFor, isOverdue,
     formatCurrency, formatPhone, formatDay, formatDayShort, getDayNumber,
     formatLevel, formatLevelShort, levelProgress, formatStatus, formatMethod, getInitials,
     groupLessons, openMakeups, countsInFinances,

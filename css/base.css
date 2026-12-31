@@ -1527,6 +1527,26 @@ a.stat-card:hover {
 
 .modal-title-group { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
 
+/* Perfil do aluno: iniciais e nome abrem a edição (só o admin) */
+html[data-role="admin"] .student-header { cursor: pointer; }
+html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: var(--focus-ring); }
+.student-header-name { padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; }
+.student-header-name:disabled { cursor: default; }
+.student-delete { align-self: flex-start; flex-shrink: 0; }
+.student-delete[hidden],
+.tab-actions [hidden],
+.footer-delete[hidden],
+.pay-paid-fields[hidden] { display: none; }
+
+/* Edição rápida nas abas do perfil do aluno */
+.tab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-edit { cursor: pointer; }
+.row-edit-btn { padding: 0; font: inherit; color: inherit; text-align: left; }
+.footer-delete { margin-right: auto; }
+.pay-paid-fields { display: flex; flex-direction: column; gap: 20px; }
+.prog-edit-content { padding: 12px 16px; font-weight: 600; background: var(--gray-50); border-radius: var(--radius-md); }
+.modal-body .prog-edit-content { color: var(--text-primary); }
+
 .modal-title {
   font-size: 1.3rem;
   font-weight: 700;

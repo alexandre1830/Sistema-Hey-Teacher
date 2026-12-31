@@ -6,6 +6,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
 
   const { utils, storage, modals } = HT;
+  const { lastDayOfMonth, dueDateFor } = utils;
 
   /* ====== Cache local ====== */
   let allStudents = [];
@@ -43,21 +44,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const counts = p => utils.countsInFinances(p, findStudent(p.studentId));
 
   /* ====== Mensalidades previstas ====== */
-  function lastDayOfMonth(month) {
-    const [y, m] = month.split('-').map(Number);
-    return new Date(y, m, 0).getDate();
-  }
-
-  /* Vencimento no mês: dia de vencimento do aluno (limitado ao último dia do mês);
-     sem dia definido, vence no último dia do mês. Nunca antes do início do aluno */
-  function dueDateFor(student, month) {
-    const last = lastDayOfMonth(month);
-    const day  = Math.min(Number(student.payDay) || last, last);
-    const due  = `${month}-${String(day).padStart(2, '0')}`;
-    const start = student.contractStart || '';
-    return start.startsWith(month) && due < start ? start : due;
-  }
-
   /* Aluno deve mensalidade no mês: com valor e dentro do contrato
      (sem início de contrato, conta a partir do mês de cadastro).
      Com término, só deve o que vence até esse dia; inativo sem término não deve nada */
