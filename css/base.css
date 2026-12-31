@@ -3273,6 +3273,7 @@ html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: v
 .anexo-name:not(:disabled):hover { text-decoration: underline; }
 .anexo-name:disabled { cursor: default; }
 .pay-ref { display: inline-flex; align-items: center; gap: 4px; }
+#paymentsTable .pay-ref { white-space: nowrap; }
 .pay-ref .action-btn { width: 28px; height: 28px; margin-block: -4px; }
 
 @media (max-width: 767px) {

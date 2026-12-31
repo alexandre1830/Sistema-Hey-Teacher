@@ -495,22 +495,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tbody = document.getElementById('paymentsTableBody');
     if (tbody) {
       tbody.innerHTML = !page.length
-        ? `<tr class="empty-row"><td colspan="8"><div class="empty-state">
+        ? `<tr class="empty-row"><td colspan="7"><div class="empty-state">
             <i class="fa-solid fa-receipt empty-state-icon"></i><p>Nenhum pagamento</p></div></td></tr>`
         : page.map(p => {
             const s = findStudent(p.studentId);
             return `
               <tr class="row-edit" ${paymentKey(p)}>
                 <td>${paymentOpener(p, s?.name || '—')}</td>
-                <td>${utils.formatMonthYear(p.reference)}</td>
+                <td><span class="pay-ref">${utils.formatMonthYear(p.reference)}${anexo.button(p)}</span></td>
                 <td>${utils.formatCurrency(p.amount)}</td>
                 <td class="text-small text-muted">${p.dueDate ? utils.formatDate(p.dueDate) : '—'}</td>
                 <td>${paymentBadge(p)}</td>
                 <td class="text-small text-muted">${p.paidDate ? utils.formatDate(p.paidDate) : '—'}</td>
                 <td class="text-small text-muted">${utils.formatMethod(p.method)}</td>
-                <td>
-                  <div class="table-row-actions">${paymentActions(p)}</div>
-                </td>
               </tr>`;
           }).join('');
     }
