@@ -370,30 +370,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     else                      renderTable();
   }
 
-  /* Mensalidade prevista (sem registro) só pode ser registrada; registro salvo pode ser editado/excluído */
+  /* Mensalidade prevista (sem registro) abre o registro; pagamento salvo abre a edição */
   function paymentActions(p) {
-    if (p.virtual) {
-      return `
-        <button class="action-btn action-btn--pay" data-student-id="${p.studentId}" title="Registrar pagamento">
-          <i class="fa-solid fa-circle-check"></i></button>`;
-    }
-    return `${anexo.button(p)}
-      <button class="action-btn action-btn--edit" data-id="${p.id}" title="Editar">
-        <i class="fa-solid fa-pen-to-square"></i></button>
-      <button class="action-btn action-btn--delete" data-id="${p.id}" title="Excluir">
-        <i class="fa-solid fa-trash"></i></button>`;
+    return p.virtual ? `
+        <button type="button" class="action-btn action-btn--pay" title="Registrar pagamento" aria-label="Registrar pagamento">
+          <i class="fa-solid fa-circle-check"></i></button>` : anexo.button(p);
   }
 
-  function bindPaymentActions(container) {
-    container.querySelectorAll('.action-btn--file').forEach(btn =>
-      btn.addEventListener('click', () => anexo.open(allPayments.find(p => p.id === btn.dataset.id))));
-    container.querySelectorAll('.action-btn--edit').forEach(btn =>
-      btn.addEventListener('click', () => openPaymentForm(btn.dataset.id)));
-    container.querySelectorAll('.action-btn--delete').forEach(btn =>
-      btn.addEventListener('click', () => confirmDelete(btn.dataset.id)));
-    container.querySelectorAll('.action-btn--pay').forEach(btn =>
-      btn.addEventListener('click', () => openPaymentForm(null, btn.dataset.studentId, 'paid')));
+  const paymentKey = p => p.virtual ? `data-student-id="${p.studentId}"` : `data-id="${p.id}"`;
+
+  /* O card e a linha são clicáveis; este botão serve ao teclado */
+  const paymentOpener = (p, text) =>
+    `<button type="button" class="row-edit-btn" title="${p.virtual ? 'Registrar pagamento' : 'Editar pagamento'}">${text}</button>`;
+
+  function onPaymentClick(e) {
+    const card = e.target.closest('.payment-card');
+    const add  = e.target.closest('.payment-card-add');
+    if (add) { openPaymentForm(null, add.dataset.studentId); return; }
+    /* Fora dos pagamentos do card só há o que abrir quando ele tem um só */
+    const row = e.target.closest('.row-edit')
+      || (card?.classList.contains('payment-card--single') && card.querySelector('.row-edit'));
+    if (!row) return;
+    const { id, studentId } = row.dataset;
+    if (e.target.closest('.action-btn--file')) anexo.open(allPayments.find(p => p.id === id));
+    else if (id) openPaymentForm(id);
+    else openPaymentForm(null, studentId, 'paid');
   }
+  document.getElementById('paymentCardsGrid')?.addEventListener('click', onPaymentClick);
+  document.getElementById('paymentsTableBody')?.addEventListener('click', onPaymentClick);
 
   /* ---------- Cards ---------- */
   function renderCards() {
@@ -434,15 +438,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!student) return '';
 
       const rows = plist.map(p => `
-        <div class="payment-record">
-          <span class="payment-record-ref">${utils.formatMonthYear(p.reference)}</span>
+        <div class="payment-record row-edit" ${paymentKey(p)}>
+          <span class="payment-record-ref">${paymentOpener(p, utils.formatMonthYear(p.reference))}</span>
           <span class="payment-record-amount">${utils.formatCurrency(p.amount)}</span>
           ${paymentBadge(p)}
           <div class="payment-record-actions">${paymentActions(p)}</div>
         </div>`).join('');
 
       return `
-        <div class="payment-card">
+        <div class="payment-card${plist.length === 1 ? ' payment-card--single' : ''}">
           <div class="payment-card-header">
             <div class="payment-card-avatar">${utils.getInitials(student.name)}</div>
             <div>
@@ -456,10 +460,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           </button>
         </div>`;
     }).join('');
-
-    bindPaymentActions(container);
-    container.querySelectorAll('.payment-card-add').forEach(btn =>
-      btn.addEventListener('click', () => openPaymentForm(null, btn.dataset.studentId)));
   }
 
   /* ---------- Tabela ---------- */
@@ -500,8 +500,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         : page.map(p => {
             const s = findStudent(p.studentId);
             return `
-              <tr>
-                <td>${s?.name || '—'}</td>
+              <tr class="row-edit" ${paymentKey(p)}>
+                <td>${paymentOpener(p, s?.name || '—')}</td>
                 <td>${utils.formatMonthYear(p.reference)}</td>
                 <td>${utils.formatCurrency(p.amount)}</td>
                 <td class="text-small text-muted">${p.dueDate ? utils.formatDate(p.dueDate) : '—'}</td>
@@ -513,8 +513,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </td>
               </tr>`;
           }).join('');
-
-      bindPaymentActions(tbody);
     }
 
     // Paginação
@@ -613,6 +611,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     paymentPdf.set(payment);
+    document.getElementById('paymentDelete').hidden = !payment;
 
     // Autocompletar ao trocar aluno
     sel.addEventListener('change', () => {
@@ -697,6 +696,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const hasPdf = allPayments.find(p => p.id === id)?.filePath;
     askDelete(`Tem certeza que deseja excluir este pagamento?${hasPdf ? ' A nota fiscal anexada também será apagada.' : ''}`, async () => {
       await storage.deletePayment(id);
+      modals.close('paymentModalOverlay');
       utils.showToast('Pagamento excluído.', 'warning');
       allPayments = await storage.getPayments();
       loadSummary();
@@ -704,6 +704,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderPayments();
     });
   }
+
+  document.getElementById('paymentDelete')?.addEventListener('click', () =>
+    confirmDelete(document.getElementById('paymentId').value));
 
   document.getElementById('deleteConfirm')?.addEventListener('click', async () => {
     if (!pendingDelete) return;

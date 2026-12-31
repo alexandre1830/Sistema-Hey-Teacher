@@ -36,15 +36,14 @@ HT.anexo = (() => {
   function create(id) {
     const root = document.getElementById(id);
     root.innerHTML = `
-      <span class="form-label">Nota fiscal <span class="text-muted">(PDF, opcional)</span></span>
+      <span class="form-label">Nota fiscal</span>
       <div class="mat-file">
-        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+        <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
         <button type="button" class="mat-file-name anexo-name"></button>
         <button type="button" class="action-btn action-btn--delete" title="Remover PDF" aria-label="Remover PDF"><i class="fa-solid fa-xmark"></i></button>
         <button type="button" class="btn btn--ghost btn--sm"></button>
         <input type="file" accept="application/pdf,.pdf" aria-label="Arquivo PDF da nota fiscal" hidden />
       </div>
-      <span class="form-hint">Até 10 MB.</span>
       <span class="form-error" role="alert"></span>`;
     const nameBtn   = root.querySelector('.anexo-name');
     const removeBtn = root.querySelector('.action-btn--delete');

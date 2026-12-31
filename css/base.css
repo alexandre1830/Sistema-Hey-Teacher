@@ -1532,17 +1532,15 @@ html[data-role="admin"] .student-header { cursor: pointer; }
 html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: var(--focus-ring); }
 .student-header-name { padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; }
 .student-header-name:disabled { cursor: default; }
-.student-delete { align-self: flex-start; flex-shrink: 0; }
-.student-delete[hidden],
+.form-delete { align-self: center; flex-shrink: 0; }
+.form-delete[hidden],
 .tab-actions [hidden],
-.footer-delete[hidden],
 .pay-paid-fields[hidden] { display: none; }
 
 /* Edição rápida nas abas do perfil do aluno */
 .tab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .row-edit { cursor: pointer; }
 .row-edit-btn { padding: 0; font: inherit; color: inherit; text-align: left; }
-.footer-delete { margin-right: auto; }
 .pay-paid-fields { display: flex; flex-direction: column; gap: 20px; }
 .prog-edit-content { padding: 12px 16px; font-weight: 600; background: var(--gray-50); border-radius: var(--radius-md); }
 .modal-body .prog-edit-content { color: var(--text-primary); }
@@ -2116,6 +2114,8 @@ html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: v
   transform: translateY(-3px);
 }
 
+.payment-card--single { cursor: pointer; }
+
 .payment-card-header {
   display: flex;
   align-items: center;
@@ -2159,11 +2159,6 @@ html[data-role="admin"] .student-header:hover .student-avatar-lg { box-shadow: v
 .payment-record-amount { font-weight: 700; }
 .payment-record-actions { display: flex; gap: 2px; }
 .payment-record-actions .action-btn { width: 30px; height: 30px; }
-/* Com anexo são três botões: ficam mais juntos e, se não couber, descem de linha */
-.payment-record:has(.action-btn--file) { flex-wrap: wrap; gap: 4px 6px; }
-.payment-record:has(.action-btn--file) .payment-record-ref { flex: 1 1 64px; min-width: 0; }
-.payment-record:has(.action-btn--file) .payment-record-actions { gap: 0; margin-left: auto; }
-.payment-record:has(.action-btn--file) .action-btn { width: 26px; }
 
 .payment-card-add {
   width: 100%;

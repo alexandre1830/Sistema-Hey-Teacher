@@ -348,7 +348,7 @@
           </div>
         </fieldset>
 
-        <button type="button" class="btn btn--danger student-delete" id="deleteStudentBtn">
+        <button type="button" class="btn btn--danger form-delete" id="deleteStudentBtn">
           <i class="fa-solid fa-trash"></i>
           Excluir aluno
         </button>
@@ -658,9 +658,9 @@
           <label for="lessonNotes" class="form-label">Observação</label>
           <textarea id="lessonNotes" class="form-textarea" rows="2" placeholder="Motivo da falta, observações..."></textarea>
         </div>
+        <button type="button" class="btn btn--danger form-delete" id="lessonDelete"><i class="fa-solid fa-trash"></i> Excluir aula</button>
       </form>
       <div class="modal-footer">
-        <button type="button" class="btn btn--danger footer-delete" id="lessonDelete"><i class="fa-solid fa-trash"></i> Excluir</button>
         <button type="button" class="btn btn--ghost" id="lessonCancel">Cancelar</button>
         <button type="submit" form="lessonForm" class="btn btn--primary" id="lessonSave"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
       </div>
@@ -734,9 +734,9 @@
           <textarea id="payNotes" class="form-textarea" rows="2" placeholder="Observações sobre o pagamento..."></textarea>
         </div>
         <div class="form-group" id="payPdf"><!-- Montado por anexo.js --></div>
+        <button type="button" class="btn btn--danger form-delete" id="payDelete"><i class="fa-solid fa-trash"></i> Excluir pagamento</button>
       </form>
       <div class="modal-footer">
-        <button type="button" class="btn btn--danger footer-delete" id="payDelete"><i class="fa-solid fa-trash"></i> Excluir</button>
         <button type="button" class="btn btn--ghost" id="payCancel">Cancelar</button>
         <button type="submit" form="payForm" class="btn btn--primary" id="paySave"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
       </div>
@@ -780,9 +780,9 @@
           <label for="progNotes" class="form-label">Observação <span class="text-muted">(opcional)</span></label>
           <input type="text" id="progNotes" class="form-input" placeholder="Ex: Revisado, ótima evolução..." />
         </div>
+        <button type="button" class="btn btn--danger form-delete" id="progClear"><i class="fa-solid fa-trash"></i> Limpar progresso</button>
       </form>
       <div class="modal-footer">
-        <button type="button" class="btn btn--danger footer-delete" id="progClear"><i class="fa-solid fa-trash"></i> Limpar</button>
         <button type="button" class="btn btn--ghost" id="progCancel">Cancelar</button>
         <button type="submit" form="progForm" class="btn btn--primary" id="progSave"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
       </div>
