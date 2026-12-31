@@ -228,20 +228,6 @@
     text-align: center;
   }
 
-  .toolbar--wrap .filter-group--dates,
-  .toolbar--stats-align .filter-group--dates {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .date-filter {
-    width: 100%;
-  }
-
-  .date-filter .form-input {
-    flex: 1;
-  }
-
 }
 
 /* --------------------------------------------------------------------------

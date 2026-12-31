@@ -187,7 +187,7 @@
       </section>
 
       <!-- Filters -->
-      <section class="toolbar toolbar--stats-align" aria-label="Filtros de frequência">
+      <section class="toolbar toolbar--attendance" aria-label="Filtros de frequência">
         <div class="search-wrapper">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
           <input
@@ -196,38 +196,28 @@
             class="search-input"
             placeholder="Buscar por nome do aluno..."
             aria-label="Buscar aluno"
+            autocomplete="off"
           />
         </div>
 
-        <div class="filter-group filter-group--dates">
-          <div class="date-filter">
-            <label for="attDateFrom" class="filter-label">De:</label>
-            <input type="date" id="attDateFrom" class="form-input" aria-label="Data inicial" />
-          </div>
-          <div class="date-filter">
-            <label for="attDateTo" class="filter-label">Até:</label>
-            <input type="date" id="attDateTo" class="form-input" aria-label="Data final" />
-          </div>
-        </div>
+        <button type="button" class="form-select periodo-btn" id="attPeriod"></button>
 
-        <div class="filter-group">
-          <select class="form-select" id="attClassFilter" aria-label="Filtrar por turma">
-            <option value="">Todas as turmas</option>
-            <!-- Populated by JS -->
-          </select>
+        <select class="form-select" id="attTeacherFilter" aria-label="Filtrar por professor" autocomplete="off" data-admin-only>
+          <option value="">Todos os professores</option>
+          <!-- Populated by JS -->
+        </select>
 
-          <select class="form-select" id="attStatusFilter" aria-label="Filtrar por status">
-            <option value="">Todos os status</option>
-            <option value="present">Presente</option>
-            <option value="absent">Ausente</option>
-            <option value="justified">Falta justificada</option>
-          </select>
-        </div>
+        <select class="form-select" id="attClassFilter" aria-label="Filtrar por turma" autocomplete="off">
+          <option value="">Todas as turmas</option>
+          <!-- Populated by JS -->
+        </select>
 
-        <button class="btn btn--ghost" id="clearFiltersBtn">
-          <i class="fa-solid fa-filter-circle-xmark"></i>
-          Limpar filtros
-        </button>
+        <select class="form-select" id="attStatusFilter" aria-label="Filtrar por status" autocomplete="off">
+          <option value="">Todos os status</option>
+          <option value="present">Presente</option>
+          <option value="absent">Ausente</option>
+          <option value="justified">Falta justificada</option>
+        </select>
 
         <div class="results-count" id="attCount" aria-live="polite"></div>
       </section>
@@ -501,6 +491,7 @@
   <script src="../js/sidebar.js" defer></script>
   <script src="../js/modals.js" defer></script>
   <script src="../js/profile.js" defer></script>
+  <script src="../js/periodo.js" defer></script>
   <script src="../js/frequencia.js" defer></script>
 </body>
 </html>

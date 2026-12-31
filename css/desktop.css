@@ -266,70 +266,27 @@
 }
 
 /* --------------------------------------------------------------------------
-   8b. TOOLBAR ALINHADA AO STATS-GRID (4 colunas fixas) — frequência
+   8b. FILTROS DA FREQUÊNCIA — duas linhas alinhadas; uma só quando cabe
    -------------------------------------------------------------------------- */
+/* Admin: busca e período em cima, os três seletores embaixo */
+@media (min-width: 1024px) and (max-width: 1599px) {
 
-/* ≥1024px: espelha repeat(4, 1fr) do stats-grid.
-   Os 4 filhos (search / datas / selects / botão) caem naturalmente em 1 coluna cada.
-   O 5º filho (results-count) fica na linha de baixo, à direita. */
-@media (min-width: 1024px) {
+  html[data-role="admin"] .toolbar--attendance { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html[data-role="admin"] .toolbar--attendance > * { grid-column: span 3; }
+  html[data-role="admin"] .toolbar--attendance > select { grid-column: span 2; }
 
-  .toolbar--stats-align {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    align-items: center;
-    flex-wrap: unset;
-  }
+}
 
-  /* Cancela o max-width do search-wrapper herdado do .toolbar genérico */
-  .toolbar--stats-align .search-wrapper {
-    max-width: none;
-    flex: unset;
-    width: 100%;
-  }
+@media (min-width: 1600px) {
 
-  /* Datas: ocupa a coluna inteira — label + inputs fluem dentro do flex */
-  .toolbar--stats-align .filter-group--dates {
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 6px;
-  }
+  html[data-role="admin"] .toolbar--attendance { grid-template-columns: repeat(2, minmax(0, 1.4fr)) repeat(3, minmax(0, 1fr)); }
 
-  .toolbar--stats-align .filter-group--dates .date-filter {
-    flex: 1;
-    min-width: 0;
-  }
+}
 
-  .toolbar--stats-align .filter-group--dates .date-filter .form-input {
-    width: 100%;
-    min-width: 0;
-  }
+/* Professor: 4 filtros, um embaixo de cada card do resumo */
+@media (min-width: 1280px) {
 
-  /* Selects: cada um cresce para metade da coluna */
-  .toolbar--stats-align .filter-group:not(.filter-group--dates) {
-    width: 100%;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-
-  .toolbar--stats-align .filter-group:not(.filter-group--dates) .form-select {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-  }
-
-  /* Botão "Limpar filtros": alinha à esquerda da coluna 4 */
-  .toolbar--stats-align .btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  /* Results-count: segunda linha, alinhado à direita */
-  .toolbar--stats-align .results-count {
-    grid-column: 1 / -1;
-    margin-left: auto;
-  }
+  html:not([data-role="admin"]) .toolbar--attendance { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 
 }
 
@@ -418,37 +375,6 @@ html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) 
   html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) {
     grid-column: 2 / -1;
   }
-
-}
-
-/* Sem largura para 4 colunas: duas linhas, para as datas aparecerem inteiras */
-@media (min-width: 768px) and (max-width: 1599px) {
-
-  .toolbar--stats-align {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .toolbar--stats-align .filter-group { flex-wrap: nowrap; }
-  .toolbar--stats-align .filter-group .form-select { flex: 1; min-width: 0; }
-
-  .toolbar--stats-align .search-wrapper,
-  .toolbar--stats-align .filter-group { grid-column: span 2; }
-
-  .toolbar--stats-align .results-count { grid-column: 4; }
-
-}
-
-/* Tablet: as datas precisam da linha inteira */
-@media (min-width: 768px) and (max-width: 1199px) {
-
-  .toolbar--stats-align .search-wrapper,
-  .toolbar--stats-align .filter-group { grid-column: 1 / -1; }
-
-  .toolbar--stats-align .btn { grid-column: span 2; }
-  .toolbar--stats-align .date-filter,
-  .toolbar--stats-align .date-filter .form-input { flex: 1; }
-  .toolbar--stats-align .results-count { grid-column: span 2; }
 
 }
 
@@ -669,15 +595,7 @@ html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) 
    -------------------------------------------------------------------------- */
 @media (min-width: 1024px) {
 
-  .toolbar--wrap {
-    flex-wrap: nowrap;
-  }
-
   .filter-group {
-    flex-wrap: nowrap;
-  }
-
-  .filter-group--dates {
     flex-wrap: nowrap;
   }
 

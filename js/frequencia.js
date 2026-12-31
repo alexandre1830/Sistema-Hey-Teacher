@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let allAttendance  = [];
   let allStudents    = [];
   let allClasses     = [];
+  let allTeachers    = [];   // só o admin recebe a lista
   let allProgCats    = [];
   let allProgConts   = [];
   let ctx            = { uid: null, role: null };
@@ -32,19 +33,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* ====== Refs ====== */
   const searchInput     = document.getElementById('attStudentSearch');
-  const dateFrom        = document.getElementById('attDateFrom');
-  const dateTo          = document.getElementById('attDateTo');
+  const teacherFilter   = document.getElementById('attTeacherFilter');
   const classFilter     = document.getElementById('attClassFilter');
   const statusFilter    = document.getElementById('attStatusFilter');
-  const clearFiltersBtn = document.getElementById('clearFiltersBtn');
   const tbody           = document.getElementById('attendanceTableBody');
 
   /* ====== Carregar todos os dados ====== */
   async function load() {
-    [allAttendance, allStudents, allClasses, allProgCats, allProgConts, ctx] = await Promise.all([
+    [allAttendance, allStudents, allClasses, allTeachers, allProgCats, allProgConts, ctx] = await Promise.all([
       storage.getAttendance(),
       storage.getStudents(),
       storage.getClasses(),
+      storage.getTeachers(),
       storage.getProgressCategories(),
       storage.getProgressContents(),
       storage.getContext(),
@@ -55,22 +55,43 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function init() {
     await load();
     populateClassFilter();
-    setDefaultDates();
+    populateTeacherFilter();
     loadStats();
     render();
   }
 
-  function setDefaultDates() {
-    const now = new Date();
-    const y = now.getFullYear(), m = now.getMonth();
-    if (dateFrom) dateFrom.value = `${y}-${String(m+1).padStart(2,'0')}-01`;
-    if (dateTo)   dateTo.value   = utils.getCurrentDate();
-  }
+  /* Começa no mês atual, o mesmo dos cards */
+  const period = HT.periodo.create(document.getElementById('attPeriod'), {
+    ...HT.periodo.monthRange(utils.getCurrentMonth()),
+    onChange: () => { currentPage = 1; render(); },
+  });
 
   function populateClassFilter() {
     if (!classFilter) return;
     classFilter.innerHTML = '<option value="">Todas as turmas</option>'
       + allClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+
+  /* ====== Professor (só o admin) ======
+     Vale o responsável no dia da aula, o mesmo que recebe o repasse */
+  function teacherKey(r) {
+    if (!r.teacherId) return 'none';
+    return allTeachers.some(t => t.id === r.teacherId) ? r.teacherId : 'removed';
+  }
+
+  function populateTeacherFilter() {
+    if (ctx.role !== 'admin') return;
+    const option = (value, text) => `<option value="${value}">${utils.escapeHtml(text)}</option>`;
+    teacherFilter.innerHTML = option('', 'Todos os professores')
+      + allTeachers.map(t => option(t.id, t.name)).join('')
+      + option('none', 'Sem professor')
+      + (allAttendance.some(r => teacherKey(r) === 'removed') ? option('removed', 'Professores removidos') : '');
+  }
+
+  /* Registros do professor escolhido: base da tabela, dos cards e das reposições */
+  function teacherAttendance() {
+    const teacher = ctx.role === 'admin' ? teacherFilter.value : '';
+    return teacher ? allAttendance.filter(r => teacherKey(r) === teacher) : allAttendance;
   }
 
   /* ====== Aulas ======
@@ -113,8 +134,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     return notes.length ? `<div class="att-makeup-note">${notes.join(' · ')}</div>` : '';
   }
 
+  /* Procura em todos os registros: a reposição pode ter sido dada por outro professor */
+  function openMakeupLessons() {
+    const keys = new Set(teacherAttendance().map(r => r.id));
+    return utils.openMakeups(allAttendance).filter(l => keys.has(l.key));
+  }
+
   function renderMakeups() {
-    const open    = utils.openMakeups(allAttendance).sort((a, b) => a.date.localeCompare(b.date));
+    const open    = openMakeupLessons().sort((a, b) => a.date.localeCompare(b.date));
     const section = document.getElementById('makeupsSection');
     section.classList.toggle('d-none', !open.length);
     utils.setTextContent('makeupsCount', open.length);
@@ -135,7 +162,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ====== Stats ====== */
   function loadStats() {
     const month   = utils.getCurrentMonth();
-    const records = allAttendance.filter(r => r.date.startsWith(month));
+    const records = teacherAttendance().filter(r => r.date.startsWith(month));
     const present = records.filter(r => r.status === 'present').length;
     const absent  = records.filter(r => r.status !== 'present').length;
     const rate    = records.length ? Math.round((present / records.length) * 100) : 0;
@@ -149,13 +176,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* ====== Filtro e Ordenação ====== */
   function getFiltered() {
     const q      = (searchInput?.value || '').toLowerCase();
-    const from   = dateFrom?.value || '';
-    const to     = dateTo?.value   || '';
+    const { from, to } = period.value;
     const cls    = classFilter?.value  || '';
     const status = statusFilter?.value || '';
 
     /* Busca e status: basta um aluno corresponder para a aula aparecer inteira */
-    return utils.groupLessons(allAttendance).filter(l => {
+    return utils.groupLessons(teacherAttendance()).filter(l => {
       if (from && l.date < from) return false;
       if (to   && l.date > to)   return false;
       if (cls  && l.classId !== cls) return false;
@@ -292,19 +318,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   /* ====== Filtros ====== */
   searchInput?.addEventListener('input',  utils.debounce(() => { currentPage=1; render(); }, 300));
-  dateFrom?.addEventListener('change',    () => { currentPage=1; render(); });
-  dateTo?.addEventListener('change',      () => { currentPage=1; render(); });
+  teacherFilter?.addEventListener('change', () => { currentPage=1; loadStats(); render(); });
   classFilter?.addEventListener('change', () => { currentPage=1; render(); });
   statusFilter?.addEventListener('change',() => { currentPage=1; render(); });
-
-  clearFiltersBtn?.addEventListener('click', () => {
-    if (searchInput)  searchInput.value  = '';
-    if (classFilter)  classFilter.value  = '';
-    if (statusFilter) statusFilter.value = '';
-    setDefaultDates();
-    currentPage = 1;
-    render();
-  });
 
   /* ====== Curriculum picker (modal de aula) — guias por categoria ====== */
   function buildCurriculumPicker() {
