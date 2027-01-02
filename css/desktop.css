@@ -29,9 +29,80 @@
     margin-left: var(--sidebar-width);
   }
 
+  /* No computador, o botão recolhe e expande o menu */
   .sidebar-toggle {
-    display: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 -10px 0 -8px;
+    font-size: 1.1rem;
+    flex-shrink: 0;
   }
+
+}
+
+/* --------------------------------------------------------------------------
+   1b. SIDEBAR RECOLHIDA — só ícones; é o padrão.
+   data-menu="aberto" no <html> traz o menu completo (js/sidebar.js)
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+
+  html:not([data-menu="aberto"]) { --sidebar-width: 76px; }
+
+  .sidebar { transition: width var(--transition-base); }
+  .sidebar-nav { overflow-x: hidden; }
+
+  html:not([data-menu="aberto"]) .sidebar-header {
+    justify-content: center;
+    padding: 20px 0 12px;
+  }
+
+  html:not([data-menu="aberto"]) .sidebar-logo-img { display: none; }
+
+  html:not([data-menu="aberto"]) .sidebar-logo-cap {
+    display: block;
+    width: 46px;
+    height: 46px;
+    padding: 3px;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  html:not([data-menu="aberto"]) .sidebar-nav { padding: 12px 14px; }
+
+  html:not([data-menu="aberto"]) .nav-link {
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+  html:not([data-menu="aberto"]) .nav-link:hover { transform: none; }
+  html:not([data-menu="aberto"]) .nav-item--active .nav-link::before { left: -14px; }
+  html:not([data-menu="aberto"]) .nav-icon { font-size: 1.1rem; width: 24px; }
+
+  /* Some da tela, mas continua sendo lido por leitores de tela */
+  html:not([data-menu="aberto"]) .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  html:not([data-menu="aberto"]) .sidebar-footer {
+    flex-direction: column;
+    margin: 12px 10px 14px;
+    padding: 6px;
+  }
+  html:not([data-menu="aberto"]) .user-info {
+    flex: none;
+    justify-content: center;
+    padding: 2px;
+    border-radius: var(--radius-full);
+  }
+  html:not([data-menu="aberto"]) .user-details,
+  html:not([data-menu="aberto"]) .user-edit-icon { display: none; }
 
 }
 
@@ -549,17 +620,6 @@ html[data-role="admin"] .toolbar--cards-align .filter-group:has(#filterTeacher) 
   /* Resumo financeiro 2×2 mais compacto: sobra mais largura para o valor */
   .finance-summary-section .stat-card { padding: 16px; gap: 12px; }
   .finance-summary-section .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
-
-}
-
-/* --------------------------------------------------------------------------
-   17. SIDEBAR — hover state e largura expandida
-   -------------------------------------------------------------------------- */
-@media (min-width: 768px) {
-
-  .sidebar:hover .nav-label {
-    opacity: 1;
-  }
 
 }
 

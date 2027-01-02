@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png" />
   <title>Hey, Teacher! — Dashboard</title>
   <!-- Tema: aplica preferência salva antes do CSS renderizar (evita flash) -->
-  <script>try{var _t=localStorage.getItem('ht_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+  <script>try{var _t=localStorage.getItem('ht_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);if(localStorage.getItem('ht_menu')==='aberto')document.documentElement.setAttribute('data-menu','aberto');}catch(e){}</script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,7 +41,7 @@
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menu principal">
     <div class="sidebar-header">
       <div class="sidebar-logo">
-        <img src="../images/logo-hey-teacher-negativo.png" alt="Hey, Teacher!" class="sidebar-logo-img" width="560" height="319" />
+        <img src="../images/logo-hey-teacher-negativo.png" alt="Hey, Teacher!" class="sidebar-logo-img" width="560" height="319" /><img src="../images/favicon-180.png" alt="Hey, Teacher!" class="sidebar-logo-cap" width="180" height="180" />
       </div>
       <button class="sidebar-close" id="sidebarClose" aria-label="Fechar menu">
         <i class="fa-solid fa-xmark"></i>
