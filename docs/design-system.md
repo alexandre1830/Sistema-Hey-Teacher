@@ -128,10 +128,10 @@ Diferenças mantidas de propósito:
 
 | Item | Aqui | Portal |
 | --- | --- | --- |
-| Menu no celular | Gaveta lateral (são 9 páginas) | Barra de abas com 5 itens |
-| Barra lateral fixa | A partir de 768 px (244 px de largura até 1199 px, depois 264 px) | A partir de 1024 px |
+| Menu no celular | Gaveta lateral (são 10 páginas) | Barra de abas com 5 itens |
+| Barra lateral fixa | A partir de 768 px; recolhida por padrão (76 px, só ícones e capelo), aberta com 244 px até 1199 px e 264 px depois (`ht_menu`) | A partir de 1024 px |
 | Ícones | Font Awesome | Lucide |
-| Tema | Claro ou escuro, chave `ht_theme` | Também automático, chave `ht-theme` |
+| Tema | Claro ou escuro, na página de perfil (`perfil/`), chave `ht_theme` | Também automático, chave `ht-theme` |
 | Verde de sucesso no claro | `#1B7046` (4,5:1 dentro dos registros de pagamento) | `#1E7A4C` |
 | Altura de controles | 44 px (38 px nos pequenos) | 44 a 46 px |
 | Largura do conteúdo | Até 1440 px (tabelas e calendário) | Até 1120 px |

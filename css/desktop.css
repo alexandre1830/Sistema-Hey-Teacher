@@ -56,18 +56,15 @@
 
   html:not([data-menu="aberto"]) .sidebar-header {
     justify-content: center;
-    padding: 20px 0 12px;
+    padding: 12px 0 4px;
   }
 
   html:not([data-menu="aberto"]) .sidebar-logo-img { display: none; }
 
   html:not([data-menu="aberto"]) .sidebar-logo-cap {
     display: block;
-    width: 46px;
-    height: 46px;
-    padding: 3px;
-    border-radius: 14px;
-    background: #fff;
+    width: 64px;
+    height: 64px;
   }
 
   html:not([data-menu="aberto"]) .sidebar-nav { padding: 12px 14px; }
@@ -102,7 +99,7 @@
     border-radius: var(--radius-full);
   }
   html:not([data-menu="aberto"]) .user-details,
-  html:not([data-menu="aberto"]) .user-edit-icon { display: none; }
+  html:not([data-menu="aberto"]) .user-gear { display: none; }
 
 }
 

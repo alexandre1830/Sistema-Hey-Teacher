@@ -47,7 +47,7 @@ HT.sidebar = (() => {
     const hide = () => { tip.hidden = true; };
 
     function show(e) {
-      const item = e.target.closest('.nav-link, #openProfileBtn, #settingsBtn');
+      const item = e.target.closest('.nav-link, .user-info');
       if (!item || !desktop.matches || isExpanded()) return hide();
       tip.textContent = item.querySelector('.nav-label')?.textContent || item.getAttribute('aria-label');
       const box = item.getBoundingClientRect();

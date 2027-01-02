@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Perfil e configurações: foto, dados pessoais, aparência e acesso." />
+  <meta name="theme-color" content="#032d6f" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="../images/favicon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../images/favicon-180.png" />
+  <title>Hey, Teacher! — Meu perfil</title>
+  <script>try{var _t=localStorage.getItem('ht_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);if(localStorage.getItem('ht_menu')==='aberto')document.documentElement.setAttribute('data-menu','aberto');}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/dark.css" />
+  <link rel="stylesheet" href="../css/desktop.css" />
+  <link rel="stylesheet" href="../css/mobile.css" />
+</head>
+<body class="app-page">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menu principal">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <img src="../images/logo-hey-teacher-negativo.png" alt="Hey, Teacher!" class="sidebar-logo-img" width="560" height="319" /><img src="../images/favicon-180.png" alt="Hey, Teacher!" class="sidebar-logo-cap" width="180" height="180" />
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Fechar menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <ul class="nav-list" role="list">
+        <li class="nav-item"><a href="../dashboard/" class="nav-link"><i class="fa-solid fa-house nav-icon"></i><span class="nav-label">Dashboard</span></a></li>
+        <li class="nav-item"><a href="../alunos/" class="nav-link"><i class="fa-solid fa-user-graduate nav-icon"></i><span class="nav-label">Alunos</span></a></li>
+        <li class="nav-item" data-admin-only><a href="../turmas/" class="nav-link"><i class="fa-solid fa-users nav-icon"></i><span class="nav-label">Turmas</span></a></li>
+        <li class="nav-item"><a href="../frequencia/" class="nav-link"><i class="fa-solid fa-calendar-check nav-icon"></i><span class="nav-label">Frequência</span></a></li>
+        <li class="nav-item"><a href="../progresso/" class="nav-link"><i class="fa-solid fa-chart-line nav-icon"></i><span class="nav-label">Progresso</span></a></li>
+        <li class="nav-item"><a href="../financas/" class="nav-link"><i class="fa-solid fa-dollar-sign nav-icon"></i><span class="nav-label">Finanças</span></a></li>
+        <li class="nav-item"><a href="../materiais/" class="nav-link"><i class="fa-solid fa-folder-open nav-icon"></i><span class="nav-label">Materiais</span></a></li>
+        <li class="nav-item" data-admin-only><a href="../professores/" class="nav-link"><i class="fa-solid fa-chalkboard-user nav-icon"></i><span class="nav-label">Professores</span></a></li>
+        <li class="nav-item"><a href="../disponibilidade/" class="nav-link"><i class="fa-solid fa-clock nav-icon"></i><span class="nav-label">Disponibilidade</span></a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="../perfil/" class="user-info user-info--active" aria-current="page" aria-label="Perfil e configurações">
+        <div class="user-avatar" id="sidebarAvatar" aria-hidden="true">
+          <span class="user-avatar-initials">P</span>
+        </div>
+        <div class="user-details">
+          <span class="user-name" id="sidebarUserName">Professor</span>
+          <span class="user-role">Administrador</span>
+        </div>
+        <i class="fa-solid fa-gear user-gear" aria-hidden="true"></i>
+      </a>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-title"><h2>Meu perfil</h2></div>
+    </header>
+
+    <main class="page-content" id="mainContent">
+
+      <section class="pf-hero" aria-labelledby="pfName">
+        <button type="button" class="pf-photo" id="pfPhoto" aria-label="Escolher foto de perfil" disabled>
+          <span class="pf-avatar" id="pfAvatar"></span>
+          <span class="pf-camera" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+        </button>
+        <input type="file" id="pfPhotoInput" accept="image/*" hidden />
+        <div class="pf-id">
+          <p class="pf-role"></p>
+          <h1 class="pf-name" id="pfName">&nbsp;</h1>
+          <p class="pf-fact" id="pfEmail"></p>
+          <p class="pf-fact" id="pfSince"></p>
+          <div class="pf-photo-actions" id="pfPhotoActions" hidden>
+            <button type="button" class="btn btn--sm pf-btn-light" id="pfPhotoSave"><span class="btn-loader"></span><span class="btn-text">Salvar foto</span></button>
+            <button type="button" class="btn btn--sm pf-btn-outline" id="pfPhotoCancel">Cancelar</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="pf-form-error" id="pfLoadError" role="alert" hidden></p>
+
+      <section class="pf-group" aria-labelledby="pfDataTitle">
+        <h2 class="pf-group-title" id="pfDataTitle">Meus dados</h2>
+        <div class="pf-list">
+          <button type="button" class="pf-row" id="nameRow" aria-expanded="false" aria-controls="nameForm">
+            <i class="fa-solid fa-user pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label">Nome</span>
+            <span class="pf-row-value" id="nameValue"></span>
+            <i class="fa-solid fa-chevron-right pf-chevron" aria-hidden="true"></i>
+          </button>
+          <form class="pf-form" id="nameForm" method="post" novalidate hidden>
+            <div class="form-group">
+              <label for="nameInput" class="form-label">Nome completo</label>
+              <input id="nameInput" class="form-input" type="text" autocomplete="name" maxlength="120" />
+            </div>
+            <p class="pf-form-error" role="alert" hidden></p>
+            <div class="pf-form-actions">
+              <button type="submit" class="btn btn--primary btn--sm"><span class="btn-loader"></span><span class="btn-text">Salvar</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancelar</button>
+            </div>
+          </form>
+          <button type="button" class="pf-row" id="contactRow" aria-expanded="false" aria-controls="contactForm">
+            <i class="fa-solid fa-envelope pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label">E-mail de contato</span>
+            <span class="pf-row-value" id="contactValue"></span>
+            <i class="fa-solid fa-chevron-right pf-chevron" aria-hidden="true"></i>
+          </button>
+          <form class="pf-form" id="contactForm" method="post" novalidate hidden>
+            <div class="form-group">
+              <label for="contactInput" class="form-label">E-mail de contato</label>
+              <input id="contactInput" class="form-input" type="email" autocomplete="email" aria-describedby="contactInputHint" />
+              <span class="form-hint" id="contactInputHint">Pode ser diferente do e-mail de login.</span>
+            </div>
+            <p class="pf-form-error" role="alert" hidden></p>
+            <div class="pf-form-actions">
+              <button type="submit" class="btn btn--primary btn--sm"><span class="btn-loader"></span><span class="btn-text">Salvar</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancelar</button>
+            </div>
+          </form>
+          <button type="button" class="pf-row" id="phoneRow" aria-expanded="false" aria-controls="phoneForm">
+            <i class="fa-solid fa-phone pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label">Telefone</span>
+            <span class="pf-row-value" id="phoneValue"></span>
+            <i class="fa-solid fa-chevron-right pf-chevron" aria-hidden="true"></i>
+          </button>
+          <form class="pf-form" id="phoneForm" method="post" novalidate hidden>
+            <div class="form-group">
+              <label for="phoneInput" class="form-label">Telefone</label>
+              <input id="phoneInput" class="form-input" type="tel" autocomplete="tel" maxlength="30" placeholder="(00) 00000-0000" />
+            </div>
+            <p class="pf-form-error" role="alert" hidden></p>
+            <div class="pf-form-actions">
+              <button type="submit" class="btn btn--primary btn--sm"><span class="btn-loader"></span><span class="btn-text">Salvar</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="pf-group" aria-labelledby="pfPrefsTitle">
+        <h2 class="pf-group-title" id="pfPrefsTitle">Preferências</h2>
+        <div class="pf-list">
+          <div class="pf-row">
+            <i class="fa-solid fa-circle-half-stroke pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label" id="pfThemeLabel">Aparência</span>
+            <div class="pf-segmented" role="radiogroup" aria-labelledby="pfThemeLabel">
+              <input type="radio" name="theme" id="themeLight" value="light" /><label for="themeLight"><i class="fa-solid fa-sun" aria-hidden="true"></i> Claro</label>
+              <input type="radio" name="theme" id="themeDark" value="dark" /><label for="themeDark"><i class="fa-solid fa-moon" aria-hidden="true"></i> Escuro</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pf-group" aria-labelledby="pfAccountTitle">
+        <h2 class="pf-group-title" id="pfAccountTitle">Conta</h2>
+        <div class="pf-list">
+          <button type="button" class="pf-row" id="loginRow" aria-expanded="false" aria-controls="loginForm">
+            <i class="fa-solid fa-at pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label">E-mail de login</span>
+            <span class="pf-row-value" id="loginValue"></span>
+            <i class="fa-solid fa-chevron-right pf-chevron" aria-hidden="true"></i>
+          </button>
+          <form class="pf-form" id="loginForm" method="post" novalidate hidden>
+            <div class="form-group">
+              <label for="loginInput" class="form-label">Novo e-mail de login</label>
+              <input id="loginInput" class="form-input" type="email" autocomplete="off" aria-describedby="loginInputHint" />
+              <span class="form-hint" id="loginInputHint">Enviamos um link de confirmação. O e-mail só muda depois que você confirmar.</span>
+            </div>
+            <div class="form-group">
+              <label for="loginPass" class="form-label">Senha atual</label>
+              <input id="loginPass" class="form-input" type="password" autocomplete="current-password" />
+            </div>
+            <p class="pf-form-error" role="alert" hidden></p>
+            <div class="pf-form-actions">
+              <button type="submit" class="btn btn--primary btn--sm"><span class="btn-loader"></span><span class="btn-text">Alterar e-mail</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancelar</button>
+            </div>
+          </form>
+          <button type="button" class="pf-row" id="passRow" aria-expanded="false" aria-controls="passForm">
+            <i class="fa-solid fa-lock pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label">Alterar senha</span>
+            <i class="fa-solid fa-chevron-right pf-chevron" aria-hidden="true"></i>
+          </button>
+          <form class="pf-form" id="passForm" method="post" novalidate hidden>
+            <input type="email" id="passUser" class="sr-only" autocomplete="username" tabindex="-1" aria-hidden="true" readonly />
+            <div class="form-group">
+              <label for="passCurrent" class="form-label">Senha atual</label>
+              <input id="passCurrent" class="form-input" type="password" autocomplete="current-password" />
+            </div>
+            <div class="form-group">
+              <label for="passNew" class="form-label">Nova senha</label>
+              <input id="passNew" class="form-input" type="password" autocomplete="new-password" aria-describedby="passNewHint" />
+              <span class="form-hint" id="passNewHint">Pelo menos 6 caracteres.</span>
+            </div>
+            <div class="form-group">
+              <label for="passConfirm" class="form-label">Confirme a nova senha</label>
+              <input id="passConfirm" class="form-input" type="password" autocomplete="new-password" />
+            </div>
+            <label class="pf-check"><input type="checkbox" id="passShow" /> Mostrar senhas</label>
+            <p class="pf-form-error" role="alert" hidden></p>
+            <div class="pf-form-actions">
+              <button type="submit" class="btn btn--primary btn--sm"><span class="btn-loader"></span><span class="btn-text">Salvar nova senha</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-cancel>Cancelar</button>
+            </div>
+          </form>
+          <button type="button" class="pf-row pf-row--danger" id="logoutRow">
+            <i class="fa-solid fa-right-from-bracket pf-row-icon" aria-hidden="true"></i>
+            <span class="pf-row-label">Sair do sistema</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Opções da foto -->
+  <div class="mat-menu" id="itemMenu" popover>
+    <button type="button" data-action="change"><i class="fa-solid fa-camera" aria-hidden="true"></i> Trocar foto</button>
+    <button type="button" class="mat-menu-danger" data-action="remove"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remover foto</button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="../js/supabase.js" defer></script>
+  <script src="../js/theme.js" defer></script>
+  <script src="../js/utils.js" defer></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/sidebar.js" defer></script>
+  <script src="../js/profile.js" defer></script>
+  <script src="../js/menu.js" defer></script>
+  <script src="../js/perfil.js" defer></script>
+</body>
+</html>

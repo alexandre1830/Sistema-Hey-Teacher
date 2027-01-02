@@ -723,10 +723,11 @@ HT.storage = (() => {
     const { data: { user } } = await db.auth.getUser();
     if (!user) return null;
 
-    const { data } = await db.from('profiles')
+    const { data, error } = await db.from('profiles')
       .select('*')
       .eq('id', user.id)
       .single();
+    if (error) throw error;
 
     return {
       name:    data?.name    || '',
@@ -738,22 +739,17 @@ HT.storage = (() => {
     };
   }
 
-  async function saveProfile(profileData) {
+  /* Grava só os campos informados (name, email, phone ou photo) */
+  async function updateProfile(changes) {
     const { data: { user } } = await db.auth.getUser();
     if (!user) throw new Error('Não autenticado.');
 
-    const { error } = await db.from('profiles').upsert({
-      id:      user.id,
-      name:    profileData.name    || null,
-      email:   profileData.email   || null,
-      phone:   profileData.phone   || null,
-      subject: profileData.subject || null,
-      bio:     profileData.bio     || null,
-      photo:   profileData.photo   !== undefined ? profileData.photo : null,
-      updated_at: new Date().toISOString(),
-    });
+    const { data, error } = await db.from('profiles')
+      .update({ ...changes, updated_at: new Date().toISOString() })
+      .eq('id', user.id)
+      .select('id');
     if (error) throw error;
-    return getProfile();
+    if (!data?.length) throw new Error('Perfil não encontrado.');
   }
 
   /* ====================================================================
@@ -1008,7 +1004,7 @@ HT.storage = (() => {
     getClasses,  getClass,  saveClass,  deleteClass,
     getAttendance, getStudentAttendance, saveAttendance, deleteAttendance,
     getPayments,   getStudentPayments,   savePayment,   deletePayment, getPaymentFileUrl,
-    getProfile, saveProfile,
+    getProfile, updateProfile,
     getContext, getTeachers, manageTeachers,
     getTeacherDetails, saveTeacherDetails,
     getTeacherRates,   saveTeacherRate,   deleteTeacherRate,

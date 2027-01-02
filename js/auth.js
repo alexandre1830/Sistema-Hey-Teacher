@@ -25,7 +25,7 @@ HT.auth = (() => {
   function applyRole(role) {
     document.documentElement.dataset.role = role;
     try { localStorage.setItem('ht_role', role); } catch { /* storage indisponível */ }
-    document.querySelectorAll('.user-role, .profile-header-role')
+    document.querySelectorAll('.user-role, .pf-role')
       .forEach(el => { el.textContent = ROLE_LABELS[role] || ''; });
   }
 
